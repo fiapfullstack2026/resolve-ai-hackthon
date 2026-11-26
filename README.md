@@ -1,0 +1,75 @@
+# Resolve Aí
+
+Scaffolding TypeScript para o Hackathon da Pós Tech. As três slices compartilham a mesma API e o mesmo modelo de ocorrência.
+
+```text
+.
+├── backend/
+│   ├── src/
+│   │   ├── features/
+│   │   │   ├── identidade/   # Cadastro, login, perfil, User, seed e teste de referência
+│   │   │   ├── solicitante/  # Abertura, consulta, comentários e avaliação
+│   │   │   └── gestor/       # Filtros, prioridade, responsável, status e dashboard
+│   │   └── shared/
+│   │       ├── core/         # Ambiente, OpenAPI e infraestrutura HTTP
+│   │       └── ocorrencias/  # Modelo e contratos usados pelas duas slices
+│   └── vitest.config.ts
+├── frontend/
+│   └── src/
+│       ├── features/
+│       │   ├── identidade/
+│       │   ├── solicitante/
+│       │   └── gestor/
+│       └── shared/core/      # Composição das rotas React
+├── docker-compose.yml
+└── .env.example
+```
+
+## Desenvolvimento local
+
+Com Docker Compose, copie a configuração de desenvolvimento e suba os serviços.
+
+```sh
+cp .env.example .env
+docker compose up --build --wait
+```
+
+| Serviço | URL padrão |
+| --- | --- |
+| Frontend | http://localhost:5173 |
+| Health check da API | http://localhost:3000/health |
+| Swagger UI | http://localhost:3000/docs/ |
+| OpenAPI JSON | http://localhost:3000/openapi.json |
+
+O MongoDB é acessível aos serviços pela rede do Compose. Os volumes `mongo-data` e `uploads` persistem entre reinicializações. As alterações em `backend/src` e `frontend/src` são visíveis nos containers. Reconstrua as imagens após alterar dependências ou configurações do workspace.
+
+## Contratos e pontos de implementação
+
+O [contrato OpenAPI](backend/src/shared/core/openapi.json) agrupa as operações por slice e descreve perfis, campos, exemplos, erros e transições de status. O Swagger UI serve esse contrato em tempo de execução. Os endpoints de negócio retornam `501` até receberem seus handlers. As autorizações descritas no OpenAPI devem ser aplicadas nesses handlers ou nos respectivos middlewares.
+
+Use os schemas Zod de cada slice para validar as entradas. Na abertura, o parser multipart entrega a imagem separadamente dos campos de texto. Guarde a referência interna da imagem no modelo e devolva ao cliente a URL de acesso autorizada.
+
+Na transição de status, use o status anterior como condição da atualização e grave o novo status e o item de histórico na mesma operação MongoDB. Para `RESOLVIDA`, inclua a solução nessa atualização. Use o usuário autenticado e o horário do servidor para preencher o histórico.
+
+## Provisionar um gestor
+
+Preencha `SEED_GESTOR_NOME`, `SEED_GESTOR_EMAIL` e `SEED_GESTOR_SENHA` em `.env`. Com o MongoDB em execução, rode o comando na raiz. O seed usa bcrypt e preserva uma conta existente com o mesmo e-mail.
+
+```sh
+docker compose run --rm --no-deps --env-from-file .env backend npm run seed:gestor
+```
+
+## Verificação
+
+Use Node.js 24 na raiz do monorepo. `npm install` gera o lockfile na primeira instalação. Com o lockfile, use `npm ci`.
+
+```sh
+npm install
+npm run typecheck
+npm run build
+npm test
+npm run test:coverage
+docker compose --env-file .env.example config --quiet
+```
+
+Use `npm run test:watch` durante o desenvolvimento. Coloque os testes unitários junto ao código da slice, com sufixo `.spec.ts` ou `.test.ts`. O [teste de identidade](backend/src/features/identidade/user.repository.spec.ts) substitui o model Mongoose por um mock e roda sem MongoDB.

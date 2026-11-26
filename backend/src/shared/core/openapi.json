@@ -1,0 +1,1820 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Resolve Aí — API",
+    "version": "0.1.0",
+    "description": "Contrato do MVP. Nesta entrega os endpoints de negócio retornam 501."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Identidade e Acesso"
+    },
+    {
+      "name": "Fluxo do Solicitante"
+    },
+    {
+      "name": "Fluxo do Gestor"
+    }
+  ],
+  "paths": {
+    "/api/v1/auth/cadastro": {
+      "post": {
+        "operationId": "cadastrarSolicitante",
+        "tags": [
+          "Identidade e Acesso"
+        ],
+        "summary": "Cadastrar solicitante",
+        "security": [],
+        "x-perfis": [
+          "PUBLICO"
+        ],
+        "responses": {
+          "201": {
+            "description": "Operação bem-sucedida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                },
+                "example": {
+                  "id": "66ba0148295f73a3bbc12301",
+                  "nome": "Ana Silva",
+                  "email": "ana@example.com",
+                  "perfil": "SOLICITANTE",
+                  "createdAt": "2026-11-26T17:00:00.000Z",
+                  "updatedAt": "2026-11-26T17:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "501": {
+            "$ref": "#/components/responses/Erro501"
+          }
+        },
+        "description": "O cadastro público cria uma conta SOLICITANTE. Contas GESTOR são provisionadas por seed administrativo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cadastro"
+              },
+              "example": {
+                "nome": "Ana Silva",
+                "email": "ana@example.com",
+                "senha": "senha-de-exemplo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "autenticarUsuario",
+        "tags": [
+          "Identidade e Acesso"
+        ],
+        "summary": "Autenticar usuário",
+        "security": [],
+        "x-perfis": [
+          "PUBLICO"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação bem-sucedida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sessao"
+                },
+                "example": {
+                  "token": "jwt-de-exemplo",
+                  "usuario": {
+                    "id": "66ba0148295f73a3bbc12301",
+                    "nome": "Ana Silva",
+                    "email": "ana@example.com",
+                    "perfil": "SOLICITANTE",
+                    "createdAt": "2026-11-26T17:00:00.000Z",
+                    "updatedAt": "2026-11-26T17:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "501": {
+            "$ref": "#/components/responses/Erro501"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              },
+              "example": {
+                "email": "ana@example.com",
+                "senha": "senha-de-exemplo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "obterUsuarioDaSessao",
+        "tags": [
+          "Identidade e Acesso"
+        ],
+        "summary": "Consultar o usuário da sessão",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-perfis": [
+          "SOLICITANTE",
+          "GESTOR"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação bem-sucedida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                },
+                "example": {
+                  "id": "66ba0148295f73a3bbc12301",
+                  "nome": "Ana Silva",
+                  "email": "ana@example.com",
+                  "perfil": "SOLICITANTE",
+                  "createdAt": "2026-11-26T17:00:00.000Z",
+                  "updatedAt": "2026-11-26T17:00:00.000Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "501": {
+            "$ref": "#/components/responses/Erro501"
+          }
+        }
+      }
+    },
+    "/api/v1/ocorrencias": {
+      "post": {
+        "operationId": "abrirOcorrencia",
+        "tags": [
+          "Fluxo do Solicitante"
+        ],
+        "summary": "Abrir ocorrência com imagem",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-perfis": [
+          "SOLICITANTE"
+        ],
+        "responses": {
+          "201": {
+            "description": "Operação bem-sucedida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ocorrencia"
+                },
+                "example": {
+                  "id": "66ba0148295f73a3bbc12303",
+                  "titulo": "Lâmpada apagada",
+                  "descricao": "A luminária da entrada está apagada.",
+                  "categoria": "Iluminação",
+                  "localizacao": "Bloco A, entrada",
+                  "imagemUrl": "/api/v1/ocorrencias/66ba0148295f73a3bbc12303/imagem",
+                  "prioridade": "MEDIA",
+                  "status": "ABERTA",
+                  "solicitante": "66ba0148295f73a3bbc12301",
+                  "responsavel": null,
+                  "createdAt": "2026-11-26T17:00:00.000Z",
+                  "updatedAt": "2026-11-26T17:00:00.000Z",
+                  "solucao": null,
+                  "avaliacao": null,
+                  "comentarios": [],
+                  "historico": []
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "501": {
+            "$ref": "#/components/responses/Erro501"
+          }
+        },
+        "description": "Enviar os campos de texto e o arquivo de imagem no multipart. O status inicial é ABERTA, com prioridade MEDIA e histórico vazio.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Abertura"
+              },
+              "example": {
+                "titulo": "Lâmpada apagada",
+                "descricao": "A luminária da entrada está apagada.",
+                "categoria": "Iluminação",
+                "localizacao": "Bloco A, entrada",
+                "imagem": "(arquivo binário)"
+              },
+              "encoding": {
+                "imagem": {
+                  "contentType": "image/*"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ocorrencias/minhas": {
+      "get": {
+        "operationId": "listarMinhasOcorrencias",
+        "tags": [
+          "Fluxo do Solicitante"
+        ],
+        "summary": "Listar ocorrências próprias",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-perfis": [
+          "SOLICITANTE"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação bem-sucedida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaOcorrencias"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "66ba0148295f73a3bbc12303",
+                      "titulo": "Lâmpada apagada",
+                      "descricao": "A luminária da entrada está apagada.",
+                      "categoria": "Iluminação",
+                      "localizacao": "Bloco A, entrada",
+                      "imagemUrl": "/api/v1/ocorrencias/66ba0148295f73a3bbc12303/imagem",
+                      "prioridade": "MEDIA",
+                      "status": "ABERTA",
+                      "solicitante": "66ba0148295f73a3bbc12301",
+                      "responsavel": null,
+                      "createdAt": "2026-11-26T17:00:00.000Z",
+                      "updatedAt": "2026-11-26T17:00:00.000Z"
+                    }
+                  ],
+                  "page": 1,
+                  "limit": 20,
+                  "total": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "501": {
+            "$ref": "#/components/responses/Erro501"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 20
+            },
+            "example": 20
+          }
+        ]
+      }
+    },
+    "/api/v1/ocorrencias/{id}": {
+      "get": {
+        "operationId": "obterOcorrencia",
+        "tags": [
+          "Fluxo do Solicitante"
+        ],
+        "summary": "Consultar uma ocorrência",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-perfis": [
+          "SOLICITANTE",
+          "GESTOR"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação bem-sucedida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ocorrencia"
+                },
+                "example": {
+                  "id": "66ba0148295f73a3bbc12303",
+                  "titulo": "Lâmpada apagada",
+                  "descricao": "A luminária da entrada está apagada.",
+                  "categoria": "Iluminação",
+                  "localizacao": "Bloco A, entrada",
+                  "imagemUrl": "/api/v1/ocorrencias/66ba0148295f73a3bbc12303/imagem",
+                  "prioridade": "MEDIA",
+                  "status": "ABERTA",
+                  "solicitante": "66ba0148295f73a3bbc12301",
+                  "responsavel": null,
+                  "createdAt": "2026-11-26T17:00:00.000Z",
+                  "updatedAt": "2026-11-26T17:00:00.000Z",
+                  "solucao": null,
+                  "avaliacao": null,
+                  "comentarios": [],
+                  "historico": []
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "501": {
+            "$ref": "#/components/responses/Erro501"
+          }
+        },
+        "description": "Solicitantes acessam apenas ocorrências próprias. Gestores acessam todas.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcorrenciaId"
+          }
+        ]
+      }
+    },
+    "/api/v1/ocorrencias/{id}/historico": {
+      "get": {
+        "operationId": "listarHistorico",
+        "tags": [
+          "Fluxo do Solicitante"
+        ],
+        "summary": "Consultar histórico de status",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-perfis": [
+          "SOLICITANTE",
+          "GESTOR"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação bem-sucedida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Historico"
+                  }
+                },
+                "example": [
+                  {
+                    "statusAnterior": "EM_ATENDIMENTO",
+                    "novoStatus": "RESOLVIDA",
+                    "dataHora": "2026-11-26T17:00:00.000Z",
+                    "usuarioResponsavel": "66ba0148295f73a3bbc12302",
+                    "observacao": "Serviço concluído e iluminação testada."
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "501": {
+            "$ref": "#/components/responses/Erro501"
+          }
+        },
+        "description": "Solicitantes acessam apenas ocorrências próprias. Gestores acessam todas.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcorrenciaId"
+          }
+        ]
+      }
+    },
+    "/api/v1/ocorrencias/{id}/imagem": {
+      "get": {
+        "operationId": "obterImagem",
+        "tags": [
+          "Fluxo do Solicitante"
+        ],
+        "summary": "Consultar imagem da ocorrência",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-perfis": [
+          "SOLICITANTE",
+          "GESTOR"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação bem-sucedida.",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "501": {
+            "$ref": "#/components/responses/Erro501"
+          }
+        },
+        "description": "Solicitantes acessam apenas ocorrências próprias. Gestores acessam todas.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcorrenciaId"
+          }
+        ]
+      }
+    },
+    "/api/v1/ocorrencias/{id}/comentarios": {
+      "post": {
+        "operationId": "adicionarComentario",
+        "tags": [
+          "Fluxo do Solicitante"
+        ],
+        "summary": "Adicionar comentário",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-perfis": [
+          "SOLICITANTE",
+          "GESTOR"
+        ],
+        "responses": {
+          "201": {
+            "description": "Operação bem-sucedida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comentario"
+                },
+                "example": {
+                  "id": "66ba0148295f73a3bbc12304",
+                  "texto": "O problema continua ocorrendo à noite.",
+                  "autor": "66ba0148295f73a3bbc12301",
+                  "dataHora": "2026-11-26T17:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "501": {
+            "$ref": "#/components/responses/Erro501"
+          }
+        },
+        "description": "Solicitantes acessam apenas ocorrências próprias. Gestores acessam todas. O autor é o usuário da sessão.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcorrenciaId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComentarioEntrada"
+              },
+              "example": {
+                "texto": "O problema continua ocorrendo à noite."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ocorrencias/{id}/avaliacao": {
+      "post": {
+        "operationId": "avaliarResolucao",
+        "tags": [
+          "Fluxo do Solicitante"
+        ],
+        "summary": "Avaliar uma resolução",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-perfis": [
+          "SOLICITANTE"
+        ],
+        "responses": {
+          "201": {
+            "description": "Operação bem-sucedida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Avaliacao"
+                },
+                "example": {
+                  "nota": 5,
+                  "comentario": "A entrada voltou a ficar iluminada."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "501": {
+            "$ref": "#/components/responses/Erro501"
+          }
+        },
+        "description": "O solicitante pode avaliar uma única vez cada ocorrência própria em estado RESOLVIDA.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcorrenciaId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Avaliacao"
+              },
+              "example": {
+                "nota": 5,
+                "comentario": "A entrada voltou a ficar iluminada."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gestao/ocorrencias": {
+      "get": {
+        "operationId": "listarOcorrenciasParaGestao",
+        "tags": [
+          "Fluxo do Gestor"
+        ],
+        "summary": "Listar e filtrar ocorrências",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-perfis": [
+          "GESTOR"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação bem-sucedida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaOcorrencias"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "66ba0148295f73a3bbc12303",
+                      "titulo": "Lâmpada apagada",
+                      "descricao": "A luminária da entrada está apagada.",
+                      "categoria": "Iluminação",
+                      "localizacao": "Bloco A, entrada",
+                      "imagemUrl": "/api/v1/ocorrencias/66ba0148295f73a3bbc12303/imagem",
+                      "prioridade": "MEDIA",
+                      "status": "ABERTA",
+                      "solicitante": "66ba0148295f73a3bbc12301",
+                      "responsavel": null,
+                      "createdAt": "2026-11-26T17:00:00.000Z",
+                      "updatedAt": "2026-11-26T17:00:00.000Z"
+                    }
+                  ],
+                  "page": 1,
+                  "limit": 20,
+                  "total": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "501": {
+            "$ref": "#/components/responses/Erro501"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 20
+            },
+            "example": 20
+          },
+          {
+            "name": "categoria",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "example": "Iluminação"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Status"
+            },
+            "example": "ABERTA"
+          },
+          {
+            "name": "prioridade",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Prioridade"
+            },
+            "example": "MEDIA"
+          }
+        ]
+      }
+    },
+    "/api/v1/gestao/ocorrencias/{id}/prioridade": {
+      "patch": {
+        "operationId": "alterarPrioridade",
+        "tags": [
+          "Fluxo do Gestor"
+        ],
+        "summary": "Alterar prioridade",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-perfis": [
+          "GESTOR"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação bem-sucedida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ocorrencia"
+                },
+                "example": {
+                  "id": "66ba0148295f73a3bbc12303",
+                  "titulo": "Lâmpada apagada",
+                  "descricao": "A luminária da entrada está apagada.",
+                  "categoria": "Iluminação",
+                  "localizacao": "Bloco A, entrada",
+                  "imagemUrl": "/api/v1/ocorrencias/66ba0148295f73a3bbc12303/imagem",
+                  "prioridade": "ALTA",
+                  "status": "ABERTA",
+                  "solicitante": "66ba0148295f73a3bbc12301",
+                  "responsavel": null,
+                  "createdAt": "2026-11-26T17:00:00.000Z",
+                  "updatedAt": "2026-11-26T17:00:00.000Z",
+                  "solucao": null,
+                  "avaliacao": null,
+                  "comentarios": [],
+                  "historico": []
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "501": {
+            "$ref": "#/components/responses/Erro501"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcorrenciaId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrioridadeEntrada"
+              },
+              "example": {
+                "prioridade": "ALTA"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gestao/ocorrencias/{id}/responsavel": {
+      "patch": {
+        "operationId": "atribuirResponsavel",
+        "tags": [
+          "Fluxo do Gestor"
+        ],
+        "summary": "Atribuir responsável",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-perfis": [
+          "GESTOR"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação bem-sucedida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ocorrencia"
+                },
+                "example": {
+                  "id": "66ba0148295f73a3bbc12303",
+                  "titulo": "Lâmpada apagada",
+                  "descricao": "A luminária da entrada está apagada.",
+                  "categoria": "Iluminação",
+                  "localizacao": "Bloco A, entrada",
+                  "imagemUrl": "/api/v1/ocorrencias/66ba0148295f73a3bbc12303/imagem",
+                  "prioridade": "MEDIA",
+                  "status": "ABERTA",
+                  "solicitante": "66ba0148295f73a3bbc12301",
+                  "responsavel": "66ba0148295f73a3bbc12302",
+                  "createdAt": "2026-11-26T17:00:00.000Z",
+                  "updatedAt": "2026-11-26T17:00:00.000Z",
+                  "solucao": null,
+                  "avaliacao": null,
+                  "comentarios": [],
+                  "historico": []
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "501": {
+            "$ref": "#/components/responses/Erro501"
+          }
+        },
+        "description": "O responsável atribuído deve ser uma conta GESTOR.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcorrenciaId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResponsavelEntrada"
+              },
+              "example": {
+                "responsavelId": "66ba0148295f73a3bbc12302"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gestao/ocorrencias/{id}/status": {
+      "patch": {
+        "operationId": "alterarStatus",
+        "tags": [
+          "Fluxo do Gestor"
+        ],
+        "summary": "Alterar status e registrar histórico",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-perfis": [
+          "GESTOR"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação bem-sucedida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ocorrencia"
+                },
+                "example": {
+                  "id": "66ba0148295f73a3bbc12303",
+                  "titulo": "Lâmpada apagada",
+                  "descricao": "A luminária da entrada está apagada.",
+                  "categoria": "Iluminação",
+                  "localizacao": "Bloco A, entrada",
+                  "imagemUrl": "/api/v1/ocorrencias/66ba0148295f73a3bbc12303/imagem",
+                  "prioridade": "MEDIA",
+                  "status": "RESOLVIDA",
+                  "solicitante": "66ba0148295f73a3bbc12301",
+                  "responsavel": "66ba0148295f73a3bbc12302",
+                  "createdAt": "2026-11-26T17:00:00.000Z",
+                  "updatedAt": "2026-11-26T17:00:00.000Z",
+                  "solucao": "Lâmpada da entrada substituída.",
+                  "avaliacao": null,
+                  "comentarios": [],
+                  "historico": [
+                    {
+                      "statusAnterior": "EM_ATENDIMENTO",
+                      "novoStatus": "RESOLVIDA",
+                      "dataHora": "2026-11-26T17:00:00.000Z",
+                      "usuarioResponsavel": "66ba0148295f73a3bbc12302",
+                      "observacao": "Serviço concluído e iluminação testada."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro409"
+          },
+          "501": {
+            "$ref": "#/components/responses/Erro501"
+          }
+        },
+        "description": "Fluxo permitido: ABERTA → EM_ANALISE → EM_ATENDIMENTO → RESOLVIDA. ABERTA, EM_ANALISE e EM_ATENDIMENTO podem seguir para CANCELADA. RESOLVIDA e CANCELADA são terminais. Cada mudança grava o histórico e o status na mesma operação. Ao resolver, a mesma gravação inclui a solução. O autor do histórico vem da sessão.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcorrenciaId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransicaoEntrada"
+              },
+              "example": {
+                "novoStatus": "RESOLVIDA",
+                "observacao": "Serviço concluído e iluminação testada.",
+                "solucao": "Lâmpada da entrada substituída."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gestao/dashboard": {
+      "get": {
+        "operationId": "obterDashboard",
+        "tags": [
+          "Fluxo do Gestor"
+        ],
+        "summary": "Consultar indicadores",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-perfis": [
+          "GESTOR"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação bem-sucedida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                },
+                "example": {
+                  "total": 1,
+                  "porStatus": {
+                    "ABERTA": 1,
+                    "EM_ANALISE": 0,
+                    "EM_ATENDIMENTO": 0,
+                    "RESOLVIDA": 0,
+                    "CANCELADA": 0
+                  },
+                  "porPrioridade": {
+                    "BAIXA": 0,
+                    "MEDIA": 1,
+                    "ALTA": 0
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Erro403"
+          },
+          "501": {
+            "$ref": "#/components/responses/Erro501"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "parameters": {
+      "OcorrenciaId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/ObjectId"
+        },
+        "example": "66ba0148295f73a3bbc12303"
+      }
+    },
+    "schemas": {
+      "ObjectId": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{24}$"
+      },
+      "DataHora": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "Texto": {
+        "type": "string",
+        "minLength": 1
+      },
+      "Perfil": {
+        "type": "string",
+        "enum": [
+          "SOLICITANTE",
+          "GESTOR"
+        ]
+      },
+      "Status": {
+        "type": "string",
+        "enum": [
+          "ABERTA",
+          "EM_ANALISE",
+          "EM_ATENDIMENTO",
+          "RESOLVIDA",
+          "CANCELADA"
+        ]
+      },
+      "Prioridade": {
+        "type": "string",
+        "enum": [
+          "BAIXA",
+          "MEDIA",
+          "ALTA"
+        ]
+      },
+      "Erro": {
+        "type": "object",
+        "required": [
+          "codigo",
+          "mensagem"
+        ],
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mensagem": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "Cadastro": {
+        "type": "object",
+        "required": [
+          "nome",
+          "email",
+          "senha"
+        ],
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "senha": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "description": "Até 72 bytes em UTF-8."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Login": {
+        "type": "object",
+        "required": [
+          "email",
+          "senha"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "senha": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "description": "Até 72 bytes em UTF-8."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Usuario": {
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "email",
+          "perfil",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ObjectId"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "perfil": {
+            "$ref": "#/components/schemas/Perfil"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/DataHora"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/DataHora"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Sessao": {
+        "type": "object",
+        "required": [
+          "token",
+          "usuario"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Abertura": {
+        "type": "object",
+        "required": [
+          "titulo",
+          "descricao",
+          "categoria",
+          "localizacao",
+          "imagem"
+        ],
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "descricao": {
+            "type": "string",
+            "minLength": 1
+          },
+          "categoria": {
+            "type": "string",
+            "minLength": 1
+          },
+          "localizacao": {
+            "type": "string",
+            "minLength": 1
+          },
+          "imagem": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ComentarioEntrada": {
+        "type": "object",
+        "required": [
+          "texto"
+        ],
+        "properties": {
+          "texto": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "Comentario": {
+        "type": "object",
+        "required": [
+          "id",
+          "texto",
+          "autor",
+          "dataHora"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ObjectId"
+          },
+          "texto": {
+            "type": "string",
+            "minLength": 1
+          },
+          "autor": {
+            "$ref": "#/components/schemas/ObjectId"
+          },
+          "dataHora": {
+            "$ref": "#/components/schemas/DataHora"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Avaliacao": {
+        "type": "object",
+        "required": [
+          "nota"
+        ],
+        "properties": {
+          "nota": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comentario": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "Historico": {
+        "type": "object",
+        "required": [
+          "statusAnterior",
+          "novoStatus",
+          "dataHora",
+          "usuarioResponsavel",
+          "observacao"
+        ],
+        "properties": {
+          "statusAnterior": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "novoStatus": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "dataHora": {
+            "$ref": "#/components/schemas/DataHora"
+          },
+          "usuarioResponsavel": {
+            "$ref": "#/components/schemas/ObjectId"
+          },
+          "observacao": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "OcorrenciaResumo": {
+        "type": "object",
+        "required": [
+          "id",
+          "titulo",
+          "descricao",
+          "categoria",
+          "localizacao",
+          "imagemUrl",
+          "prioridade",
+          "status",
+          "solicitante",
+          "responsavel",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ObjectId"
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "descricao": {
+            "type": "string",
+            "minLength": 1
+          },
+          "categoria": {
+            "type": "string",
+            "minLength": 1
+          },
+          "localizacao": {
+            "type": "string",
+            "minLength": 1
+          },
+          "imagemUrl": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "prioridade": {
+            "$ref": "#/components/schemas/Prioridade"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "solicitante": {
+            "$ref": "#/components/schemas/ObjectId"
+          },
+          "responsavel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/DataHora"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/DataHora"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Ocorrencia": {
+        "type": "object",
+        "required": [
+          "id",
+          "titulo",
+          "descricao",
+          "categoria",
+          "localizacao",
+          "imagemUrl",
+          "prioridade",
+          "status",
+          "solicitante",
+          "responsavel",
+          "createdAt",
+          "updatedAt",
+          "solucao",
+          "avaliacao",
+          "comentarios",
+          "historico"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ObjectId"
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "descricao": {
+            "type": "string",
+            "minLength": 1
+          },
+          "categoria": {
+            "type": "string",
+            "minLength": 1
+          },
+          "localizacao": {
+            "type": "string",
+            "minLength": 1
+          },
+          "imagemUrl": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "prioridade": {
+            "$ref": "#/components/schemas/Prioridade"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "solicitante": {
+            "$ref": "#/components/schemas/ObjectId"
+          },
+          "responsavel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/DataHora"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/DataHora"
+          },
+          "solucao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Texto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "avaliacao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Avaliacao"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comentarios": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Comentario"
+            }
+          },
+          "historico": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Historico"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "PaginaOcorrencias": {
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "limit",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OcorrenciaResumo"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "PrioridadeEntrada": {
+        "type": "object",
+        "required": [
+          "prioridade"
+        ],
+        "properties": {
+          "prioridade": {
+            "$ref": "#/components/schemas/Prioridade"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ResponsavelEntrada": {
+        "type": "object",
+        "required": [
+          "responsavelId"
+        ],
+        "properties": {
+          "responsavelId": {
+            "$ref": "#/components/schemas/ObjectId"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TransicaoEntrada": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "novoStatus",
+              "observacao",
+              "solucao"
+            ],
+            "properties": {
+              "novoStatus": {
+                "type": "string",
+                "enum": [
+                  "RESOLVIDA"
+                ]
+              },
+              "observacao": {
+                "type": "string",
+                "minLength": 1
+              },
+              "solucao": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "novoStatus",
+              "observacao"
+            ],
+            "properties": {
+              "novoStatus": {
+                "type": "string",
+                "enum": [
+                  "EM_ANALISE",
+                  "EM_ATENDIMENTO",
+                  "CANCELADA"
+                ]
+              },
+              "observacao": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Dashboard": {
+        "type": "object",
+        "required": [
+          "total",
+          "porStatus",
+          "porPrioridade"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "porStatus": {
+            "type": "object",
+            "required": [
+              "ABERTA",
+              "EM_ANALISE",
+              "EM_ATENDIMENTO",
+              "RESOLVIDA",
+              "CANCELADA"
+            ],
+            "properties": {
+              "ABERTA": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "EM_ANALISE": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "EM_ATENDIMENTO": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "RESOLVIDA": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "CANCELADA": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "porPrioridade": {
+            "type": "object",
+            "required": [
+              "BAIXA",
+              "MEDIA",
+              "ALTA"
+            ],
+            "properties": {
+              "BAIXA": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "MEDIA": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ALTA": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "responses": {
+      "Erro400": {
+        "description": "Entrada inválida.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            },
+            "example": {
+              "codigo": "ENTRADA_INVALIDA",
+              "mensagem": "Confira os dados enviados."
+            }
+          }
+        }
+      },
+      "Erro401": {
+        "description": "Autenticação ausente ou inválida.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            },
+            "example": {
+              "codigo": "NAO_AUTENTICADO",
+              "mensagem": "Credenciais ou token inválidos."
+            }
+          }
+        }
+      },
+      "Erro403": {
+        "description": "Perfil incompatível com a operação.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            },
+            "example": {
+              "codigo": "ACESSO_NEGADO",
+              "mensagem": "Seu perfil não permite esta operação."
+            }
+          }
+        }
+      },
+      "Erro404": {
+        "description": "Recurso inexistente ou fora da visibilidade do solicitante.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            },
+            "example": {
+              "codigo": "NAO_ENCONTRADO",
+              "mensagem": "Recurso não encontrado."
+            }
+          }
+        }
+      },
+      "Erro409": {
+        "description": "Conflito de estado, e-mail ou avaliação.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            },
+            "example": {
+              "codigo": "CONFLITO",
+              "mensagem": "A operação conflita com o estado atual do recurso."
+            }
+          }
+        }
+      },
+      "Erro501": {
+        "description": "Operação reservada no scaffolding.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            },
+            "example": {
+              "codigo": "NAO_IMPLEMENTADO",
+              "mensagem": "Esta operação está prevista no contrato da API."
+            }
+          }
+        }
+      }
+    }
+  }
+}

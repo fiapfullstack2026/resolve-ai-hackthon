@@ -1,0 +1,32 @@
+import cors from 'cors';
+import express from 'express';
+import mongoose from 'mongoose';
+import swaggerUi from 'swagger-ui-express';
+import { gestorRouter } from './features/gestor/gestor.routes.js';
+import { identidadeRouter } from './features/identidade/identidade.routes.js';
+import { solicitanteRouter } from './features/solicitante/solicitante.routes.js';
+import openApi from './shared/core/openapi.json' with { type: 'json' };
+
+export function createApp(corsOrigin: string) {
+  const app = express();
+
+  app.disable('x-powered-by');
+  app.use(cors({ origin: corsOrigin }));
+
+  app.get('/health', (_request, response) => {
+    const connected = mongoose.connection.readyState === 1;
+    response.status(connected ? 200 : 503).json({ status: connected ? 'ok' : 'indisponivel' });
+  });
+
+  app.get('/openapi.json', (_request, response) => {
+    response.json(openApi);
+  });
+  app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApi));
+  app.use('/api/v1', identidadeRouter, solicitanteRouter, gestorRouter);
+
+  app.use((_request, response) => {
+    response.status(404).json({ codigo: 'NAO_ENCONTRADO', mensagem: 'Rota não encontrada.' });
+  });
+
+  return app;
+}

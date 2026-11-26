@@ -1,0 +1,24 @@
+import mongoose from 'mongoose';
+import { createApp } from './app.js';
+import { loadEnv } from './shared/core/env.js';
+
+async function start() {
+  const env = loadEnv();
+  await mongoose.connect(env.MONGODB_URI);
+
+  const app = createApp(env.CORS_ORIGIN);
+  const server = app.listen(env.PORT, '0.0.0.0', () => {
+    console.log(`API Resolve Aí na porta ${env.PORT}.`);
+  });
+  server.on('error', async (error) => {
+    console.error('Falha ao iniciar o servidor HTTP.', error.message);
+    process.exitCode = 1;
+    await mongoose.disconnect();
+  });
+}
+
+start().catch(async () => {
+  console.error('Falha ao iniciar a API. Confira as variáveis de ambiente e a conexão com MongoDB.');
+  process.exitCode = 1;
+  await mongoose.disconnect();
+});

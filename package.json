@@ -1,0 +1,15 @@
+{
+  "name": "resolve-ai",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["backend", "frontend"],
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspace backend",
+    "test:watch": "npm run test:watch --workspace backend",
+    "test:coverage": "npm run test:coverage --workspace backend",
+    "seed:gestor": "npm run seed:gestor --workspace backend"
+  }
+}
