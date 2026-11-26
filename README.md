@@ -73,3 +73,16 @@ docker compose --env-file .env.example config --quiet
 ```
 
 Use `npm run test:watch` durante o desenvolvimento. Coloque os testes unitários junto ao código da slice, com sufixo `.spec.ts` ou `.test.ts`. O [teste de identidade](backend/src/features/identidade/user.repository.spec.ts) substitui o model Mongoose por um mock e roda sem MongoDB.
+
+### Testes de integração
+
+A suíte em `backend/test/integration` exercita a API Express por HTTP e a persistência Mongoose com MongoDB real. Execute na raiz com um MongoDB de teste disponível, por exemplo em um container separado.
+
+```sh
+docker run --rm -d --name resolve-ai-test-mongo -p 127.0.0.1:27018:27017 mongo:8.0
+docker exec resolve-ai-test-mongo mongosh --quiet --eval 'db.adminCommand({ ping: 1 })'
+npm run test:integration
+docker stop resolve-ai-test-mongo
+```
+
+O ping deve retornar `ok: 1` antes de iniciar os testes. A suíte usa `mongodb://127.0.0.1:27018` por padrão. Para usar outro servidor de teste, defina `MONGODB_TEST_URI`. Cada conexão cria seu próprio nome de banco temporário e a suíte descarta esse banco ao terminar. `npm test` e `npm run test:coverage` executam a suíte unitária.
