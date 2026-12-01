@@ -4,6 +4,7 @@ Instruções para pessoas e assistentes de IA que trabalham neste monorepo TypeS
 
 ## Antes de editar
 
+- Consulte o [enunciado do Hackathon](docs/enunciado-hackathon.md) para entender os requisitos do MVP, os perfis e o fluxo de ocorrências.
 - Leia a issue, os critérios de aceite e as dependências. Confira o exemplo mais próximo no código e mantenha o PR no escopo da tarefa.
 - Organize código de produto em `backend/src/features/<área>` e `frontend/src/features/<área>`. As áreas são `identidade`, `solicitante` e `gestor`. Use `shared` para código com mais de um consumidor. Reaproveite tipos, schemas e funções antes de criar equivalentes.
 - Para avançar em paralelo, use dados simulados com o formato do OpenAPI enquanto a API estiver em desenvolvimento. Valide depois o fluxo com a API real.
