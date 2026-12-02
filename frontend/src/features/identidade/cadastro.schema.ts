@@ -5,7 +5,8 @@ const bytesUtf8 = (valor: string) => new TextEncoder().encode(valor).length;
 
 export const cadastroFormSchema = z.object({
   nome: z.string().trim().min(1, 'Informe seu nome.'),
-  email: z.string().trim().toLowerCase().min(1, 'Informe seu e-mail.').email('Informe um e-mail válido.'),
+  email: z.string().trim().toLowerCase().min(1, 'Informe seu e-mail.')
+    .pipe(z.string().email('Informe um e-mail válido.')),
   senha: z.string()
     .min(8, 'A senha deve ter pelo menos 8 caracteres.')
     .refine((valor) => bytesUtf8(valor) <= 72, 'A senha é longa demais (até 72 bytes).'),

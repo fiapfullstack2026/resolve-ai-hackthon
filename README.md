@@ -74,6 +74,8 @@ docker compose --env-file .env.example config --quiet
 
 Use `npm run test:watch` durante o desenvolvimento. Coloque os testes unitários junto ao código da slice, com sufixo `.spec.ts` ou `.test.ts`. O [teste de identidade](backend/src/features/identidade/user.repository.spec.ts) substitui o model Mongoose por um mock e roda sem MongoDB.
 
+`npm test` roda as suítes unitárias do backend e do frontend. No frontend, o Vitest usa jsdom e Testing Library; use o sufixo `.spec.tsx` para componentes. O [teste da tela de cadastro](frontend/src/features/identidade/cadastro-page.spec.tsx) substitui a chamada à API por um mock. Para acompanhar só o frontend, rode `npm run test:watch --workspace frontend`.
+
 ### Testes de integração
 
 A suíte em `backend/test/integration` exercita a API Express por HTTP e a persistência Mongoose com MongoDB real. Execute na raiz com um MongoDB de teste disponível, por exemplo em um container separado.

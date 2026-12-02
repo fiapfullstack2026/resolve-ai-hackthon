@@ -7,7 +7,7 @@
   "scripts": {
     "build": "npm run build --workspaces",
     "typecheck": "npm run typecheck --workspaces",
-    "test": "npm run test --workspace backend",
+    "test": "npm run test --workspaces",
     "test:integration": "npm run test:integration --workspace backend",
     "test:watch": "npm run test:watch --workspace backend",
     "test:coverage": "npm run test:coverage --workspace backend",
