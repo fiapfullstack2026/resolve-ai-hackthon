@@ -5,6 +5,7 @@ import swaggerUi from 'swagger-ui-express';
 import { gestorRouter } from './features/gestor/gestor.routes.js';
 import { identidadeRouter } from './features/identidade/identidade.routes.js';
 import { solicitanteRouter } from './features/solicitante/solicitante.routes.js';
+import { tratarErros } from './shared/core/http-errors.js';
 import openApi from './shared/core/openapi.json' with { type: 'json' };
 
 export function createApp(corsOrigin: string) {
@@ -12,6 +13,7 @@ export function createApp(corsOrigin: string) {
 
   app.disable('x-powered-by');
   app.use(cors({ origin: corsOrigin }));
+  app.use(express.json());
 
   app.get('/health', (_request, response) => {
     const connected = mongoose.connection.readyState === 1;
@@ -27,6 +29,7 @@ export function createApp(corsOrigin: string) {
   app.use((_request, response) => {
     response.status(404).json({ codigo: 'NAO_ENCONTRADO', mensagem: 'Rota não encontrada.' });
   });
+  app.use(tratarErros);
 
   return app;
 }

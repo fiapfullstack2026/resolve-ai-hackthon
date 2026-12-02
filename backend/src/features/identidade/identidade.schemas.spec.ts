@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { cadastroSchema } from './identidade.schemas.js';
+
+const valido = { nome: 'Ana Silva', email: 'ana@example.com', senha: 'senha-segura' };
+
+describe('cadastroSchema', () => {
+  it('aceita um cadastro válido e normaliza nome e e-mail', () => {
+    const resultado = cadastroSchema.parse({ ...valido, nome: '  Ana Silva ', email: ' ANA@Example.COM ' });
+    expect(resultado).toEqual({ nome: 'Ana Silva', email: 'ana@example.com', senha: 'senha-segura' });
+  });
+
+  it.each(['nome', 'email', 'senha'] as const)('rejeita cadastro sem %s', (campo) => {
+    const { [campo]: _removido, ...entrada } = valido;
+    expect(cadastroSchema.safeParse(entrada).success).toBe(false);
+  });
+
+  it('rejeita nome em branco', () => {
+    expect(cadastroSchema.safeParse({ ...valido, nome: '   ' }).success).toBe(false);
+  });
+
+  it('rejeita e-mail inválido', () => {
+    expect(cadastroSchema.safeParse({ ...valido, email: 'ana.example.com' }).success).toBe(false);
+  });
+
+  it('exige senha com pelo menos 8 caracteres', () => {
+    expect(cadastroSchema.safeParse({ ...valido, senha: '1234567' }).success).toBe(false);
+    expect(cadastroSchema.safeParse({ ...valido, senha: '12345678' }).success).toBe(true);
+  });
+
+  it('limita a senha a 72 bytes em UTF-8', () => {
+    expect(cadastroSchema.safeParse({ ...valido, senha: 'a'.repeat(72) }).success).toBe(true);
+    expect(cadastroSchema.safeParse({ ...valido, senha: 'a'.repeat(73) }).success).toBe(false);
+    // "é" ocupa 2 bytes: 36 caracteres = 72 bytes, 37 = 74 bytes.
+    expect(cadastroSchema.safeParse({ ...valido, senha: 'é'.repeat(36) }).success).toBe(true);
+    expect(cadastroSchema.safeParse({ ...valido, senha: 'é'.repeat(37) }).success).toBe(false);
+  });
+
+  it('rejeita campos extras, como a tentativa de escolher o perfil', () => {
+    expect(cadastroSchema.safeParse({ ...valido, perfil: 'GESTOR' }).success).toBe(false);
+  });
+});
