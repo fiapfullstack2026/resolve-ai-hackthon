@@ -79,7 +79,7 @@ Use `npm run test:watch` durante o desenvolvimento. Coloque os testes unitários
 A suíte em `backend/test/integration` exercita a API Express por HTTP e a persistência Mongoose com MongoDB real. Execute na raiz com um MongoDB de teste disponível, por exemplo em um container separado.
 
 ```sh
-docker run --rm -d --name resolve-ai-test-mongo -p 127.0.0.1:27018:27017 mongo:8.0
+docker run --rm -d --name resolve-ai-test-mongo -p 127.0.0.1:27018:27017 mongo:8.2
 docker exec resolve-ai-test-mongo mongosh --quiet --eval 'db.adminCommand({ ping: 1 })'
 npm run test:integration
 docker stop resolve-ai-test-mongo

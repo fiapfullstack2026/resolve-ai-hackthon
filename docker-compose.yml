@@ -2,7 +2,7 @@ name: resolve-ai
 
 services:
   mongo:
-    image: mongo:8.0
+    image: mongo:8.2
     volumes:
       - mongo-data:/data/db
     healthcheck:
