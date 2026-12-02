@@ -1,1 +1,26 @@
 @import "tailwindcss";
+
+/* Variáveis da coleção "Resolve Aí" no Figma (página Componentes e cores). */
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand: #c80f4c;
+  --color-brand-accent: #ed145b;
+  --color-ink: #121216;
+  --color-canvas: #f7f6f8;
+  --color-line: #e3e1e6;
+  --color-field: #bfbbc5;
+  --color-track: #efedf1;
+  --color-muted: #55525c;
+  --color-placeholder: #706c78;
+  --color-nav-muted: #d0cdd5;
+  --color-note: #fbe9ef;
+  --color-note-fg: #6b1634;
+
+  --radius-card: 30px;
+  --radius-field: 24px;
+}
+
+body {
+  @apply bg-canvas font-sans text-ink antialiased;
+}

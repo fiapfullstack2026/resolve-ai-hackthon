@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
+import { CadastroPage } from '../../features/identidade/cadastro-page';
 
 export function App() {
   return (
@@ -12,6 +13,7 @@ export function App() {
           </main>
         }
       />
+      <Route path="/cadastro" element={<CadastroPage />} />
     </Routes>
   );
 }
