@@ -40,8 +40,15 @@ docker compose up --build --wait
 | Health check da API | http://localhost:3000/health |
 | Swagger UI | http://localhost:3000/docs/ |
 | OpenAPI JSON | http://localhost:3000/openapi.json |
+| MongoDB | mongodb://localhost:27017/?directConnection=true |
 
-O MongoDB é acessível aos serviços pela rede do Compose. Os volumes `mongo-data` e `uploads` persistem entre reinicializações. As alterações em `backend/src` e `frontend/src` são visíveis nos containers. Reconstrua as imagens após alterar dependências ou configurações do workspace.
+Os serviços acessam o MongoDB pela rede do Compose, em `mongodb://mongo:27017/resolve_ai`. Os volumes `mongo-data` e `uploads` persistem entre reinicializações. As alterações em `backend/src` e `frontend/src` são visíveis nos containers. Reconstrua as imagens após alterar dependências ou configurações do workspace.
+
+### Acessar o banco
+
+O Compose publica o MongoDB apenas em `127.0.0.1`, sem autenticação, para uso local. No MongoDB Compass, conecte em `mongodb://localhost:27017/?directConnection=true` e abra o banco `resolve_ai`. As contas ficam na coleção `users`, com a senha guardada apenas como hash bcrypt em `senhaHash`. Se a porta 27017 já estiver em uso na sua máquina, defina outra em `MONGO_PORT` no `.env` e ajuste a porta da conexão.
+
+Para usar o shell do MongoDB sem instalar nada, rode `docker compose exec mongo mongosh resolve_ai`.
 
 ## Contratos e pontos de implementação
 

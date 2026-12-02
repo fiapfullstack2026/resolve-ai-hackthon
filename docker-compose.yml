@@ -3,6 +3,8 @@ name: resolve-ai
 services:
   mongo:
     image: mongo:8.2
+    ports:
+      - "127.0.0.1:${MONGO_PORT:-27017}:27017"
     volumes:
       - mongo-data:/data/db
     healthcheck:
