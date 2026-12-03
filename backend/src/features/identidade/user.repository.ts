@@ -1,6 +1,6 @@
 import { type IUser, User } from './user.model.js';
 
-export type NovoUsuario = Pick<IUser, 'nome' | 'email' | 'bloco' | 'apartamento' | 'senhaHash' | 'perfil'>;
+export type NovoUsuario = Pick<IUser, 'nome' | 'email' | 'condominio' | 'bloco' | 'apartamento' | 'senhaHash' | 'perfil'>;
 
 export function criarUsuario(dados: NovoUsuario) {
   return User.create(dados);

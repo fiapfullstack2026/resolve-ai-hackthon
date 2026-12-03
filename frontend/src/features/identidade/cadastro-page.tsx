@@ -26,7 +26,7 @@ export function CadastroPage() {
   } = useForm<CadastroForm, unknown, CadastroFormValido>({
     resolver: zodResolver(cadastroFormSchema),
     defaultValues: {
-      nome: '', email: '', bloco: '', apartamento: '', senha: '', confirmarSenha: '',
+      nome: '', email: '', condominio: '', bloco: '', apartamento: '', senha: '', confirmarSenha: '',
     },
   });
 
@@ -82,6 +82,12 @@ export function CadastroPage() {
           inputMode="email"
           error={errors.email?.message}
           {...register('email')}
+        />
+        <TextField
+          label="Condomínio"
+          autoComplete="organization"
+          error={errors.condominio?.message}
+          {...register('condominio')}
         />
         <div className="flex gap-3.5">
           <TextField

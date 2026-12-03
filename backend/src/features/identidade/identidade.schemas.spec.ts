@@ -2,20 +2,23 @@ import { describe, expect, it } from 'vitest';
 import { cadastroSchema, contaSchema, loginSchema } from './identidade.schemas.js';
 
 const valido = {
-  nome: 'Ana Silva', email: 'ana@example.com', bloco: 'B', apartamento: '204', senha: 'senha-segura',
+  nome: 'Ana Silva',
+  email: 'ana@example.com',
+  condominio: 'Residencial Aurora',
+  bloco: 'B',
+  apartamento: '204',
+  senha: 'senha-segura',
 };
 
 describe('cadastroSchema', () => {
   it('aceita um cadastro válido e normaliza nome e e-mail', () => {
     const resultado = cadastroSchema.parse({
-      ...valido, nome: '  Ana Silva ', email: ' ANA@Example.COM ', bloco: ' B ', apartamento: ' 204 ',
+      ...valido, nome: '  Ana Silva ', email: ' ANA@Example.COM ', condominio: ' Residencial Aurora ', bloco: ' B ', apartamento: ' 204 ',
     });
-    expect(resultado).toEqual({
-      nome: 'Ana Silva', email: 'ana@example.com', bloco: 'B', apartamento: '204', senha: 'senha-segura',
-    });
+    expect(resultado).toEqual(valido);
   });
 
-  it.each(['nome', 'email', 'bloco', 'apartamento', 'senha'] as const)('rejeita cadastro sem %s', (campo) => {
+  it.each(['nome', 'email', 'condominio', 'bloco', 'apartamento', 'senha'] as const)('rejeita cadastro sem %s', (campo) => {
     const { [campo]: _removido, ...entrada } = valido;
     expect(cadastroSchema.safeParse(entrada).success).toBe(false);
   });
@@ -28,6 +31,12 @@ describe('cadastroSchema', () => {
     expect(cadastroSchema.safeParse({ ...valido, [campo]: '   ' }).success).toBe(false);
     expect(cadastroSchema.safeParse({ ...valido, [campo]: 'x'.repeat(20) }).success).toBe(true);
     expect(cadastroSchema.safeParse({ ...valido, [campo]: 'x'.repeat(21) }).success).toBe(false);
+  });
+
+  it('exige condominio preenchido com até 100 caracteres', () => {
+    expect(cadastroSchema.safeParse({ ...valido, condominio: '   ' }).success).toBe(false);
+    expect(cadastroSchema.safeParse({ ...valido, condominio: 'x'.repeat(100) }).success).toBe(true);
+    expect(cadastroSchema.safeParse({ ...valido, condominio: 'x'.repeat(101) }).success).toBe(false);
   });
 
   it('rejeita e-mail inválido', () => {
@@ -54,7 +63,7 @@ describe('cadastroSchema', () => {
 
 describe('contaSchema (seed do GESTOR)', () => {
   it('aceita conta sem unidade e rejeita campos de unidade', () => {
-    const { bloco: _b, apartamento: _a, ...conta } = valido;
+    const { condominio: _c, bloco: _b, apartamento: _a, ...conta } = valido;
     expect(contaSchema.safeParse(conta).success).toBe(true);
     expect(contaSchema.safeParse(valido).success).toBe(false);
   });

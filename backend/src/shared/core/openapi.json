@@ -45,6 +45,7 @@
                   "id": "66ba0148295f73a3bbc12301",
                   "nome": "Ana Silva",
                   "email": "ana@example.com",
+                  "condominio": "Residencial Aurora",
                   "bloco": "B",
                   "apartamento": "204",
                   "perfil": "SOLICITANTE",
@@ -75,6 +76,7 @@
               "example": {
                 "nome": "Ana Silva",
                 "email": "ana@example.com",
+                "condominio": "Residencial Aurora",
                 "bloco": "B",
                 "apartamento": "204",
                 "senha": "senha-de-exemplo"
@@ -109,6 +111,7 @@
                     "id": "66ba0148295f73a3bbc12301",
                     "nome": "Ana Silva",
                     "email": "ana@example.com",
+                    "condominio": "Residencial Aurora",
                     "bloco": "B",
                     "apartamento": "204",
                     "perfil": "SOLICITANTE",
@@ -173,6 +176,7 @@
                   "id": "66ba0148295f73a3bbc12301",
                   "nome": "Ana Silva",
                   "email": "ana@example.com",
+                  "condominio": "Residencial Aurora",
                   "bloco": "B",
                   "apartamento": "204",
                   "perfil": "SOLICITANTE",
@@ -1180,6 +1184,7 @@
         "required": [
           "nome",
           "email",
+          "condominio",
           "bloco",
           "apartamento",
           "senha"
@@ -1192,6 +1197,12 @@
           "email": {
             "type": "string",
             "format": "email"
+          },
+          "condominio": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Nome do condomínio, digitado pelo solicitante."
           },
           "bloco": {
             "type": "string",
@@ -1255,6 +1266,12 @@
           "email": {
             "type": "string",
             "format": "email"
+          },
+          "condominio": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Nome do condomínio. Presente em contas SOLICITANTE."
           },
           "bloco": {
             "type": "string",

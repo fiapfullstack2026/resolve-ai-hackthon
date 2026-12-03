@@ -17,6 +17,7 @@ async function preencher(user: ReturnType<typeof userEvent.setup>, dados: Partia
   const valores = {
     nome: 'Marina Souza',
     email: 'marina@example.com',
+    condominio: 'Residencial Aurora',
     bloco: 'B',
     apartamento: '204',
     senha: 'senha-segura',
@@ -25,6 +26,7 @@ async function preencher(user: ReturnType<typeof userEvent.setup>, dados: Partia
   };
   await user.type(screen.getByLabelText('Nome completo'), valores.nome);
   await user.type(screen.getByLabelText('E-mail'), valores.email);
+  await user.type(screen.getByLabelText('Condomínio'), valores.condominio);
   await user.type(screen.getByLabelText('Bloco'), valores.bloco);
   await user.type(screen.getByLabelText('Apartamento'), valores.apartamento);
   await user.type(screen.getByLabelText('Senha'), valores.senha);
@@ -45,6 +47,7 @@ describe('CadastroPage', () => {
     expect(screen.getByRole('heading', { name: 'Criar sua conta' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Criar conta' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByLabelText('Senha')).toHaveAccessibleDescription('Mínimo de 8 caracteres');
+    expect(screen.getByRole('textbox', { name: 'Condomínio' })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Bloco' })).toBeInTheDocument();
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   });
@@ -59,6 +62,7 @@ describe('CadastroPage', () => {
     expect(nome).toHaveAccessibleDescription('Informe seu nome.');
     expect(nome).toHaveFocus();
     expect(screen.getByLabelText('E-mail')).toHaveAccessibleDescription('Informe seu e-mail.');
+    expect(screen.getByLabelText('Condomínio')).toHaveAccessibleDescription('Informe o condomínio.');
     expect(screen.getByLabelText('Bloco')).toHaveAccessibleDescription('Informe o bloco.');
     expect(screen.getByLabelText('Apartamento')).toHaveAccessibleDescription('Informe o apartamento.');
     expect(screen.getByLabelText('Senha')).toHaveAccessibleDescription('A senha deve ter pelo menos 8 caracteres.');
@@ -83,12 +87,13 @@ describe('CadastroPage', () => {
       perfil: 'SOLICITANTE', createdAt: '2026-12-02T00:00:00.000Z', updatedAt: '2026-12-02T00:00:00.000Z',
     });
     const user = renderizar();
-    await preencher(user, { email: ' Marina@Example.com ', bloco: ' Torre Norte ' });
+    await preencher(user, { email: ' Marina@Example.com ', condominio: ' Residencial Aurora ', bloco: ' Torre Norte ' });
 
     await enviar(user);
 
     expect(cadastrar).toHaveBeenCalledWith({
-      nome: 'Marina Souza', email: 'marina@example.com', bloco: 'Torre Norte', apartamento: '204', senha: 'senha-segura',
+      nome: 'Marina Souza', email: 'marina@example.com', condominio: 'Residencial Aurora', bloco: 'Torre Norte',
+      apartamento: '204', senha: 'senha-segura',
     });
     const titulo = await screen.findByRole('heading', { name: 'Conta criada!' });
     expect(titulo).toHaveFocus();

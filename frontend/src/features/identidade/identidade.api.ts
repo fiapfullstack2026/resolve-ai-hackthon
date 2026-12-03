@@ -5,7 +5,8 @@ export type Usuario = {
   id: string;
   nome: string;
   email: string;
-  /** Presente em contas SOLICITANTE. */
+  /** Presentes em contas SOLICITANTE. */
+  condominio?: string;
   bloco?: string;
   apartamento?: string;
   perfil: 'SOLICITANTE' | 'GESTOR';
@@ -14,7 +15,7 @@ export type Usuario = {
 };
 
 /** Schema `Cadastro` do OpenAPI. */
-export type Cadastro = { nome: string; email: string; bloco: string; apartamento: string; senha: string };
+export type Cadastro = { nome: string; email: string; condominio: string; bloco: string; apartamento: string; senha: string };
 
 export function cadastrar(dados: Cadastro) {
   return apiPost<Usuario>('/auth/cadastro', dados);

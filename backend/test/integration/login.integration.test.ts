@@ -35,7 +35,7 @@ describe('POST /api/v1/auth/login', () => {
 
     // Solicitante criado pelo fluxo real da #1.
     const cadastro = await post('/auth/cadastro', {
-      nome: 'Ana Silva', email: 'ana@example.com', bloco: 'B', apartamento: '204', senha: 'senha-segura',
+      nome: 'Ana Silva', email: 'ana@example.com', condominio: 'Residencial Aurora', bloco: 'B', apartamento: '204', senha: 'senha-segura',
     });
     expect(cadastro.status).toBe(201);
 
@@ -65,11 +65,12 @@ describe('POST /api/v1/auth/login', () => {
     const { token, usuario } = sessao;
     expect(Object.keys(sessao).sort()).toEqual(['token', 'usuario']);
     expect(Object.keys(usuario).sort())
-      .toEqual(['apartamento', 'bloco', 'createdAt', 'email', 'id', 'nome', 'perfil', 'updatedAt']);
+      .toEqual(['apartamento', 'bloco', 'condominio', 'createdAt', 'email', 'id', 'nome', 'perfil', 'updatedAt']);
     expect(usuario).toMatchObject({
       id: expect.stringMatching(/^[0-9a-f]{24}$/),
       nome: 'Ana Silva',
       email: 'ana@example.com',
+      condominio: 'Residencial Aurora',
       bloco: 'B',
       apartamento: '204',
       perfil: 'SOLICITANTE',

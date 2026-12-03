@@ -11,7 +11,7 @@ vi.mock('bcrypt', () => ({ default: { hash, compare } }));
 vi.mock('./user.repository.js', () => ({ criarUsuario, buscarCredenciaisPorEmail }));
 
 const entrada = {
-  nome: 'Ana Silva', email: 'ana@example.com', bloco: 'B', apartamento: '204', senha: 'senha-segura',
+  nome: 'Ana Silva', email: 'ana@example.com', condominio: 'Residencial Aurora', bloco: 'B', apartamento: '204', senha: 'senha-segura',
 };
 
 describe('cadastrarSolicitante', () => {
@@ -27,7 +27,7 @@ describe('cadastrarSolicitante', () => {
     await expect(cadastrarSolicitante(entrada)).resolves.toBe(usuario);
     expect(hash).toHaveBeenCalledWith('senha-segura', BCRYPT_CUSTO);
     expect(criarUsuario).toHaveBeenCalledWith({
-      nome: 'Ana Silva', email: 'ana@example.com', bloco: 'B', apartamento: '204',
+      nome: 'Ana Silva', email: 'ana@example.com', condominio: 'Residencial Aurora', bloco: 'B', apartamento: '204',
       senhaHash: 'hash-gerado', perfil: 'SOLICITANTE',
     });
     expect(JSON.stringify(criarUsuario.mock.calls)).not.toContain('senha-segura');
