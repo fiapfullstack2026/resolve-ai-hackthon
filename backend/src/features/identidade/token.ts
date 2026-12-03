@@ -1,5 +1,5 @@
 import jwt, { type SignOptions } from 'jsonwebtoken';
-import type { Perfil } from './user.model.js';
+import { PERFIS, type Perfil } from './user.model.js';
 
 export interface ConfigSessao {
   jwtSecret: string;
@@ -19,4 +19,19 @@ export function emitirToken(usuario: { id: string; perfil: Perfil }, config: Con
     subject: usuario.id,
     expiresIn: config.jwtExpiresIn as SignOptions['expiresIn'],
   });
+}
+
+/**
+ * Valida assinatura (só HS256), expiração e a forma das claims. Devolve o id e o perfil do token
+ * ou `null` para qualquer token inválido, sem detalhar o motivo.
+ */
+export function verificarToken(token: string, config: ConfigSessao): { id: string; perfil: Perfil } | null {
+  try {
+    const claims = jwt.verify(token, config.jwtSecret, { algorithms: [ALGORITMO_JWT] });
+    if (typeof claims === 'string' || typeof claims.sub !== 'string') return null;
+    if (!PERFIS.includes(claims.perfil as Perfil)) return null;
+    return { id: claims.sub, perfil: claims.perfil as Perfil };
+  } catch {
+    return null;
+  }
 }

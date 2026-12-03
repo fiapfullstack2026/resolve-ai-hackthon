@@ -11,7 +11,7 @@ import { areaDoPerfil } from './area-do-perfil';
 import { AuthLayout } from './auth-layout';
 import { entrar } from './identidade.api';
 import { type LoginForm, type LoginFormValido, loginFormSchema } from './login.schema';
-import { salvarSessao } from './sessao';
+import { useSessao } from './sessao-context';
 
 const ABAS = [
   { label: 'Entrar', to: '/login' },
@@ -22,6 +22,7 @@ const CREDENCIAIS_INVALIDAS = 'E-mail ou senha incorretos.';
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const { iniciar } = useSessao();
   const [erroGeral, setErroGeral] = useState<string | null>(null);
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginForm, unknown, LoginFormValido>({
@@ -33,7 +34,7 @@ export function LoginPage() {
     setErroGeral(null);
     try {
       const sessao = await entrar(credenciais);
-      salvarSessao(sessao);
+      iniciar(sessao);
       navigate(areaDoPerfil(sessao.usuario.perfil), { replace: true });
     } catch (error) {
       if (error instanceof ApiError && (error.status === 401 || error.status === 400)) {

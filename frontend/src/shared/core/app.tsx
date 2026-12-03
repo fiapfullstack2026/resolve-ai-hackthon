@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import { GestorHome } from '../../features/gestor/gestor-home';
 import { CadastroPage } from '../../features/identidade/cadastro-page';
+import { RotaProtegida } from '../../features/identidade/rota-protegida';
 import { LoginPage } from '../../features/identidade/login-page';
 import { SolicitanteHome } from '../../features/solicitante/solicitante-home';
 
@@ -18,8 +19,12 @@ export function App() {
       />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/cadastro" element={<CadastroPage />} />
-      <Route path="/solicitante" element={<SolicitanteHome />} />
-      <Route path="/gestor" element={<GestorHome />} />
+      <Route element={<RotaProtegida perfil="SOLICITANTE" />}>
+        <Route path="/solicitante" element={<SolicitanteHome />} />
+      </Route>
+      <Route element={<RotaProtegida perfil="GESTOR" />}>
+        <Route path="/gestor" element={<GestorHome />} />
+      </Route>
     </Routes>
   );
 }

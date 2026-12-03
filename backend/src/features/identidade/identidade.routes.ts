@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import { entradaInvalida } from '../../shared/core/http-errors.js';
-import { notImplemented } from '../../shared/core/not-implemented.js';
+import type { Acesso } from '../../shared/core/auth.js';
 import { cadastroSchema, loginSchema } from './identidade.schemas.js';
 import { autenticar, cadastrarSolicitante } from './identidade.service.js';
 import type { ConfigSessao } from './token.js';
 
-export function criarIdentidadeRouter(sessao: ConfigSessao) {
+export function criarIdentidadeRouter(sessao: ConfigSessao, { autenticado }: Acesso) {
   const router = Router();
 
   router.post('/auth/cadastro', async (request, response) => {
@@ -24,7 +24,10 @@ export function criarIdentidadeRouter(sessao: ConfigSessao) {
     response.json({ token, usuario: usuario.toJSON() });
   });
 
-  router.get('/auth/me', notImplemented);
+  router.get('/auth/me', autenticado, (request, response) => {
+    // `autenticado` garante o usuário; o toJSON omite o senhaHash.
+    response.json(request.usuario?.toJSON());
+  });
 
   return router;
 }

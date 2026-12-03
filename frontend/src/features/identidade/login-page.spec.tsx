@@ -5,10 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../shared/core/api';
 import type { Sessao, Usuario } from './identidade.api';
 import { LoginPage } from './login-page';
+import { SessaoProvider } from './sessao-context';
 import { lerSessao } from './sessao';
 
 const { entrar } = vi.hoisted(() => ({ entrar: vi.fn() }));
-vi.mock('./identidade.api', () => ({ entrar }));
+vi.mock('./identidade.api', () => ({ entrar, consultarSessao: vi.fn() }));
 
 const sessaoDe = (perfil: Usuario['perfil']): Sessao => ({
   token: 'token-de-teste',
@@ -20,14 +21,14 @@ const sessaoDe = (perfil: Usuario['perfil']): Sessao => ({
 
 function renderizar() {
   render(
-    <MemoryRouter initialEntries={['/login']}>
+    <SessaoProvider><MemoryRouter initialEntries={['/login']}>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/cadastro" element={<h1>Tela de cadastro</h1>} />
         <Route path="/solicitante" element={<h1>Área do solicitante</h1>} />
         <Route path="/gestor" element={<h1>Área do gestor</h1>} />
       </Routes>
-    </MemoryRouter>,
+    </MemoryRouter></SessaoProvider>,
   );
   return userEvent.setup();
 }

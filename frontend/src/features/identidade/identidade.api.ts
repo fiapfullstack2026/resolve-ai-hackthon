@@ -1,4 +1,4 @@
-import { apiPost } from '../../shared/core/api';
+import { apiGet, apiPost } from '../../shared/core/api';
 
 /** Schema `Usuario` do OpenAPI. */
 export type Usuario = {
@@ -29,4 +29,9 @@ export type Sessao = { token: string; usuario: Usuario };
 
 export function entrar(credenciais: Login) {
   return apiPost<Sessao>('/auth/login', credenciais);
+}
+
+/** `GET /auth/me`: valida o token e devolve o usuário atual. */
+export function consultarSessao(token: string) {
+  return apiGet<Usuario>('/auth/me', token);
 }

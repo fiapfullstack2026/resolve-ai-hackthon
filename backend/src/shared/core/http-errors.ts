@@ -38,3 +38,6 @@ export const tratarErros: ErrorRequestHandler = (error, _request, response, _nex
   console.error('Erro inesperado na API.', error instanceof Error ? error.name : 'desconhecido');
   enviarErro(response, new HttpError(500, 'ERRO_INTERNO', 'Não foi possível concluir a operação.'));
 };
+
+export const acessoNegado = () =>
+  new HttpError(403, 'ACESSO_NEGADO', 'Seu perfil não permite esta operação.');
