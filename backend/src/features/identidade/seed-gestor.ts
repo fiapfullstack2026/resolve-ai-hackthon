@@ -2,12 +2,12 @@ import bcrypt from 'bcrypt';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import { mongoUriSchema } from '../../shared/core/env.js';
-import { cadastroSchema } from './identidade.schemas.js';
+import { contaSchema } from './identidade.schemas.js';
 import { User } from './user.model.js';
 
 async function seedGestor() {
   const mongoUri = mongoUriSchema.parse(process.env.MONGODB_URI);
-  const { nome, email, senha } = cadastroSchema.parse({
+  const { nome, email, senha } = contaSchema.parse({
     nome: process.env.SEED_GESTOR_NOME,
     email: process.env.SEED_GESTOR_EMAIL,
     senha: process.env.SEED_GESTOR_SENHA,

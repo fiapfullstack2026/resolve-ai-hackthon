@@ -25,17 +25,19 @@ export function CadastroPage() {
     register, handleSubmit, setError, formState: { errors, isSubmitting },
   } = useForm<CadastroForm, unknown, CadastroFormValido>({
     resolver: zodResolver(cadastroFormSchema),
-    defaultValues: { nome: '', email: '', senha: '', confirmarSenha: '' },
+    defaultValues: {
+      nome: '', email: '', bloco: '', apartamento: '', senha: '', confirmarSenha: '',
+    },
   });
 
   useEffect(() => {
     if (usuario) sucessoRef.current?.focus();
   }, [usuario]);
 
-  const onSubmit = handleSubmit(async ({ nome, email, senha }) => {
+  const onSubmit = handleSubmit(async ({ confirmarSenha: _confirmacao, ...dados }) => {
     setErroGeral(null);
     try {
-      setUsuario(await cadastrar({ nome, email, senha }));
+      setUsuario(await cadastrar(dados));
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         setError('email', { message: 'Já existe uma conta com este e-mail. Entre ou use outro e-mail.' }, { shouldFocus: true });
@@ -81,6 +83,20 @@ export function CadastroPage() {
           error={errors.email?.message}
           {...register('email')}
         />
+        <div className="flex gap-3.5">
+          <TextField
+            label="Bloco"
+            autoComplete="address-line1"
+            error={errors.bloco?.message}
+            {...register('bloco')}
+          />
+          <TextField
+            label="Apartamento"
+            autoComplete="address-line2"
+            error={errors.apartamento?.message}
+            {...register('apartamento')}
+          />
+        </div>
         <TextField
           label="Senha"
           type="password"

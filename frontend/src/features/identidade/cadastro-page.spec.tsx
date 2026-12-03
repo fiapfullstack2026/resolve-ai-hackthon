@@ -15,10 +15,18 @@ function renderizar() {
 
 async function preencher(user: ReturnType<typeof userEvent.setup>, dados: Partial<Record<string, string>> = {}) {
   const valores = {
-    nome: 'Marina Souza', email: 'marina@example.com', senha: 'senha-segura', confirmarSenha: 'senha-segura', ...dados,
+    nome: 'Marina Souza',
+    email: 'marina@example.com',
+    bloco: 'B',
+    apartamento: '204',
+    senha: 'senha-segura',
+    confirmarSenha: 'senha-segura',
+    ...dados,
   };
   await user.type(screen.getByLabelText('Nome completo'), valores.nome);
   await user.type(screen.getByLabelText('E-mail'), valores.email);
+  await user.type(screen.getByLabelText('Bloco'), valores.bloco);
+  await user.type(screen.getByLabelText('Apartamento'), valores.apartamento);
   await user.type(screen.getByLabelText('Senha'), valores.senha);
   await user.type(screen.getByLabelText('Confirmar senha'), valores.confirmarSenha);
 }
@@ -37,6 +45,8 @@ describe('CadastroPage', () => {
     expect(screen.getByRole('heading', { name: 'Criar sua conta' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Criar conta' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByLabelText('Senha')).toHaveAccessibleDescription('Mínimo de 8 caracteres');
+    expect(screen.getByRole('textbox', { name: 'Bloco' })).toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   });
 
   it('valida os campos sem chamar a API e associa os erros aos campos', async () => {
@@ -49,6 +59,8 @@ describe('CadastroPage', () => {
     expect(nome).toHaveAccessibleDescription('Informe seu nome.');
     expect(nome).toHaveFocus();
     expect(screen.getByLabelText('E-mail')).toHaveAccessibleDescription('Informe seu e-mail.');
+    expect(screen.getByLabelText('Bloco')).toHaveAccessibleDescription('Informe o bloco.');
+    expect(screen.getByLabelText('Apartamento')).toHaveAccessibleDescription('Informe o apartamento.');
     expect(screen.getByLabelText('Senha')).toHaveAccessibleDescription('A senha deve ter pelo menos 8 caracteres.');
     expect(screen.getByLabelText('Confirmar senha')).toHaveAccessibleDescription('Confirme sua senha.');
     expect(screen.queryByText('Mínimo de 8 caracteres')).not.toBeInTheDocument();
@@ -65,17 +77,19 @@ describe('CadastroPage', () => {
     expect(cadastrar).not.toHaveBeenCalled();
   });
 
-  it('envia somente nome, e-mail e senha e orienta a entrar após o sucesso', async () => {
+  it('envia nome, e-mail, unidade e senha (sem a confirmação) e orienta a entrar após o sucesso', async () => {
     cadastrar.mockResolvedValue({
       id: '66ba0148295f73a3bbc12301', nome: 'Marina Souza', email: 'marina@example.com',
       perfil: 'SOLICITANTE', createdAt: '2026-12-02T00:00:00.000Z', updatedAt: '2026-12-02T00:00:00.000Z',
     });
     const user = renderizar();
-    await preencher(user, { email: ' Marina@Example.com ' });
+    await preencher(user, { email: ' Marina@Example.com ', bloco: ' Torre Norte ' });
 
     await enviar(user);
 
-    expect(cadastrar).toHaveBeenCalledWith({ nome: 'Marina Souza', email: 'marina@example.com', senha: 'senha-segura' });
+    expect(cadastrar).toHaveBeenCalledWith({
+      nome: 'Marina Souza', email: 'marina@example.com', bloco: 'Torre Norte', apartamento: '204', senha: 'senha-segura',
+    });
     const titulo = await screen.findByRole('heading', { name: 'Conta criada!' });
     expect(titulo).toHaveFocus();
     expect(screen.getByRole('status')).toHaveTextContent('marina@example.com');

@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { cadastroFormSchema } from './cadastro.schema';
 
 const valido = {
-  nome: 'Ana Silva', email: 'ana@example.com', senha: 'senha-segura', confirmarSenha: 'senha-segura',
+  nome: 'Ana Silva',
+  email: 'ana@example.com',
+  bloco: 'B',
+  apartamento: '204',
+  senha: 'senha-segura',
+  confirmarSenha: 'senha-segura',
 };
 
 function mensagens(entrada: unknown) {
@@ -12,17 +17,29 @@ function mensagens(entrada: unknown) {
 
 describe('cadastroFormSchema', () => {
   it('aceita um cadastro válido e normaliza nome e e-mail como a API', () => {
-    expect(cadastroFormSchema.parse({ ...valido, nome: ' Ana Silva ', email: ' ANA@Example.COM ' }))
-      .toMatchObject({ nome: 'Ana Silva', email: 'ana@example.com' });
+    expect(cadastroFormSchema.parse({
+      ...valido, nome: ' Ana Silva ', email: ' ANA@Example.COM ', bloco: ' B ', apartamento: ' 204 ',
+    })).toMatchObject({ nome: 'Ana Silva', email: 'ana@example.com', bloco: 'B', apartamento: '204' });
   });
 
   it('exige todos os campos com mensagens em português', () => {
-    expect(mensagens({ nome: ' ', email: '', senha: '', confirmarSenha: '' })).toEqual({
+    expect(mensagens({
+      nome: ' ', email: '', bloco: ' ', apartamento: '', senha: '', confirmarSenha: '',
+    })).toEqual({
       nome: ['Informe seu nome.'],
       email: ['Informe seu e-mail.'],
+      bloco: ['Informe o bloco.'],
+      apartamento: ['Informe o apartamento.'],
       senha: ['A senha deve ter pelo menos 8 caracteres.'],
       confirmarSenha: ['Confirme sua senha.'],
     });
+  });
+
+  it('aceita bloco e apartamento digitados com até 20 caracteres', () => {
+    expect(cadastroFormSchema.safeParse({ ...valido, bloco: 'Torre Norte', apartamento: '1204-A' }).success).toBe(true);
+    expect(mensagens({ ...valido, bloco: 'x'.repeat(21) }).bloco).toEqual(['O bloco deve ter até 20 caracteres.']);
+    expect(mensagens({ ...valido, apartamento: 'x'.repeat(21) }).apartamento)
+      .toEqual(['O apartamento deve ter até 20 caracteres.']);
   });
 
   it('rejeita e-mail inválido', () => {

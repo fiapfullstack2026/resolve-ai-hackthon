@@ -39,15 +39,19 @@ describe('POST /api/v1/auth/cadastro', () => {
   });
 
   it('cria uma conta SOLICITANTE, guarda o hash e não expõe a senha', async () => {
-    const response = await cadastrar({ nome: ' Ana Silva ', email: ' ANA@Example.com ', senha: 'senha-segura' });
+    const response = await cadastrar({
+      nome: ' Ana Silva ', email: ' ANA@Example.com ', bloco: ' B ', apartamento: ' 204 ', senha: 'senha-segura',
+    });
 
     expect(response.status).toBe(201);
     const corpo = await response.json();
-    expect(Object.keys(corpo).sort()).toEqual(['createdAt', 'email', 'id', 'nome', 'perfil', 'updatedAt']);
+    expect(Object.keys(corpo).sort()).toEqual(['apartamento', 'bloco', 'createdAt', 'email', 'id', 'nome', 'perfil', 'updatedAt']);
     expect(corpo).toMatchObject({
       id: expect.stringMatching(/^[0-9a-f]{24}$/),
       nome: 'Ana Silva',
       email: 'ana@example.com',
+      bloco: 'B',
+      apartamento: '204',
       perfil: 'SOLICITANTE',
     });
     expect(JSON.stringify(corpo)).not.toContain('senha');
@@ -58,19 +62,24 @@ describe('POST /api/v1/auth/cadastro', () => {
   });
 
   it('retorna 409 para e-mail já cadastrado, mesmo com outra caixa', async () => {
-    const response = await cadastrar({ nome: 'Outra Ana', email: 'Ana@EXAMPLE.com', senha: 'outra-senha' });
+    const response = await cadastrar({
+      nome: 'Outra Ana', email: 'Ana@EXAMPLE.com', bloco: 'C', apartamento: '101', senha: 'outra-senha',
+    });
 
     expect(response.status).toBe(409);
     expect(await response.json()).toEqual({ codigo: 'CONFLITO', mensagem: 'Já existe uma conta com este e-mail.' });
     expect(await User.countDocuments({ email: 'ana@example.com' })).toBe(1);
   });
 
+  const bia = { nome: 'Bia', email: 'bia@example.com', bloco: 'A', apartamento: '12', senha: 'senha-segura' };
   it.each([
-    ['senha curta', { nome: 'Bia', email: 'bia@example.com', senha: '1234567' }],
-    ['senha acima de 72 bytes', { nome: 'Bia', email: 'bia@example.com', senha: 'a'.repeat(73) }],
-    ['campo ausente', { nome: 'Bia', email: 'bia@example.com' }],
-    ['e-mail inválido', { nome: 'Bia', email: 'bia', senha: 'senha-segura' }],
-    ['perfil enviado pelo cliente', { nome: 'Bia', email: 'bia@example.com', senha: 'senha-segura', perfil: 'GESTOR' }],
+    ['senha curta', { ...bia, senha: '1234567' }],
+    ['senha acima de 72 bytes', { ...bia, senha: 'a'.repeat(73) }],
+    ['campo ausente', { nome: 'Bia', email: 'bia@example.com', senha: 'senha-segura' }],
+    ['bloco em branco', { ...bia, bloco: '   ' }],
+    ['apartamento acima de 20 caracteres', { ...bia, apartamento: 'x'.repeat(21) }],
+    ['e-mail inválido', { ...bia, email: 'bia' }],
+    ['perfil enviado pelo cliente', { ...bia, perfil: 'GESTOR' }],
     ['JSON malformado', '{"nome": '],
   ])('retorna 400 para %s sem persistir', async (_caso, body) => {
     const response = await cadastrar(body);
