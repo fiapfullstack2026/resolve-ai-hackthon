@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cadastroSchema, contaSchema } from './identidade.schemas.js';
+import { cadastroSchema, contaSchema, loginSchema } from './identidade.schemas.js';
 
 const valido = {
   nome: 'Ana Silva', email: 'ana@example.com', bloco: 'B', apartamento: '204', senha: 'senha-segura',
@@ -57,5 +57,28 @@ describe('contaSchema (seed do GESTOR)', () => {
     const { bloco: _b, apartamento: _a, ...conta } = valido;
     expect(contaSchema.safeParse(conta).success).toBe(true);
     expect(contaSchema.safeParse(valido).success).toBe(false);
+  });
+});
+
+describe('loginSchema', () => {
+  const credenciais = { email: 'ana@example.com', senha: 'senha-segura' };
+
+  it('aceita e-mail e senha e normaliza o e-mail', () => {
+    expect(loginSchema.parse({ ...credenciais, email: ' ANA@Example.COM ' })).toEqual(credenciais);
+  });
+
+  it.each(['email', 'senha'] as const)('rejeita login sem %s', (campo) => {
+    const { [campo]: _removido, ...entrada } = credenciais;
+    expect(loginSchema.safeParse(entrada).success).toBe(false);
+  });
+
+  it('rejeita e-mail inválido e senha fora de 8 a 72 bytes, como no contrato', () => {
+    expect(loginSchema.safeParse({ ...credenciais, email: 'ana' }).success).toBe(false);
+    expect(loginSchema.safeParse({ ...credenciais, senha: '1234567' }).success).toBe(false);
+    expect(loginSchema.safeParse({ ...credenciais, senha: 'a'.repeat(73) }).success).toBe(false);
+  });
+
+  it('rejeita campos extras', () => {
+    expect(loginSchema.safeParse({ ...credenciais, perfil: 'GESTOR' }).success).toBe(false);
   });
 });

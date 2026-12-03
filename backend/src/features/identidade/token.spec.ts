@@ -1,0 +1,41 @@
+import jwt from 'jsonwebtoken';
+import { describe, expect, it } from 'vitest';
+import { type ConfigSessao, emitirToken } from './token.js';
+
+const config: ConfigSessao = { jwtSecret: 'segredo-de-teste-com-pelo-menos-32-caracteres', jwtExpiresIn: '1h' };
+const usuario = { id: '66ba0148295f73a3bbc12301', perfil: 'SOLICITANTE' } as const;
+
+describe('emitirToken', () => {
+  it('assina um JWT HS256 com id do usuário em sub e o perfil', () => {
+    const token = emitirToken(usuario, config);
+
+    const { header } = jwt.decode(token, { complete: true }) ?? {};
+    expect(header?.alg).toBe('HS256');
+    expect(jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] }))
+      .toMatchObject({ sub: usuario.id, perfil: 'SOLICITANTE' });
+  });
+
+  it('respeita a duração configurada', () => {
+    const payload = jwt.decode(emitirToken(usuario, { ...config, jwtExpiresIn: '15m' })) as jwt.JwtPayload;
+
+    expect(payload.exp! - payload.iat!).toBe(15 * 60);
+  });
+
+  it('emite o perfil GESTOR', () => {
+    const payload = jwt.decode(emitirToken({ ...usuario, perfil: 'GESTOR' }, config)) as jwt.JwtPayload;
+
+    expect(payload.perfil).toBe('GESTOR');
+  });
+
+  it('não é aceito com outro segredo', () => {
+    const token = emitirToken(usuario, config);
+
+    expect(() => jwt.verify(token, 'outro-segredo-com-pelo-menos-32-caracteres!!')).toThrow();
+  });
+
+  it('não contém senha nem hash', () => {
+    const token = emitirToken(usuario, config);
+
+    expect(Object.keys(jwt.decode(token) as object).sort()).toEqual(['exp', 'iat', 'perfil', 'sub']);
+  });
+});

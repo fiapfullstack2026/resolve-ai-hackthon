@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { buscarUsuarioPorEmail } from './user.repository.js';
+import { buscarCredenciaisPorEmail, buscarUsuarioPorEmail } from './user.repository.js';
 
 const { findOne } = vi.hoisted(() => ({ findOne: vi.fn() }));
 
@@ -20,5 +20,22 @@ describe('buscarUsuarioPorEmail', () => {
     await expect(buscarUsuarioPorEmail(' ANA@EXAMPLE.COM ')).resolves.toEqual(usuario);
     expect(findOne).toHaveBeenCalledWith({ email: 'ana@example.com' });
     expect(exec).toHaveBeenCalledOnce();
+  });
+});
+
+describe('buscarCredenciaisPorEmail', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it('normaliza o e-mail e pede explicitamente o senhaHash, omitido por padrão', async () => {
+    const conta = { email: 'ana@example.com', senhaHash: 'hash' };
+    const exec = vi.fn().mockResolvedValue(conta);
+    const select = vi.fn().mockReturnValue({ exec });
+    findOne.mockReturnValue({ select });
+
+    await expect(buscarCredenciaisPorEmail(' ANA@EXAMPLE.COM ')).resolves.toEqual(conta);
+    expect(findOne).toHaveBeenCalledWith({ email: 'ana@example.com' });
+    expect(select).toHaveBeenCalledWith('+senhaHash');
   });
 });

@@ -9,3 +9,8 @@ export function criarUsuario(dados: NovoUsuario) {
 export function buscarUsuarioPorEmail(email: string) {
   return User.findOne({ email: email.trim().toLowerCase() }).exec();
 }
+
+/** Inclui o `senhaHash`, que o model omite por padrão. Use só para verificar credenciais. */
+export function buscarCredenciaisPorEmail(email: string) {
+  return User.findOne({ email: email.trim().toLowerCase() }).select('+senhaHash').exec();
+}
