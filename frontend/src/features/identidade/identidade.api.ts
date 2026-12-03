@@ -19,3 +19,13 @@ export type Cadastro = { nome: string; email: string; bloco: string; apartamento
 export function cadastrar(dados: Cadastro) {
   return apiPost<Usuario>('/auth/cadastro', dados);
 }
+
+/** Schema `Login` do OpenAPI. */
+export type Login = { email: string; senha: string };
+
+/** Schema `Sessao` do OpenAPI. */
+export type Sessao = { token: string; usuario: Usuario };
+
+export function entrar(credenciais: Login) {
+  return apiPost<Sessao>('/auth/login', credenciais);
+}
