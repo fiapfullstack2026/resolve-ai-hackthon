@@ -9,7 +9,7 @@ describe('API HTTP', () => {
   let baseUrl: string;
 
   beforeAll(async () => {
-    server = createApp('http://localhost:5173').listen(0, '127.0.0.1');
+    server = createApp(['http://localhost:5173', 'http://127.0.0.1:5173']).listen(0, '127.0.0.1');
     await once(server, 'listening');
     const address = server.address();
     if (!address || typeof address === 'string') {
@@ -42,6 +42,31 @@ describe('API HTTP', () => {
     } finally {
       await encerrarBanco();
     }
+  });
+
+  const preflight = (origem: string) => fetch(`${baseUrl}/api/v1/auth/cadastro`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: origem,
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'content-type',
+    },
+  });
+
+  it.each(['http://localhost:5173', 'http://127.0.0.1:5173'])(
+    'libera o preflight do cadastro para a origem %s',
+    async (origem) => {
+      const response = await preflight(origem);
+
+      expect(response.status).toBe(204);
+      expect(response.headers.get('access-control-allow-origin')).toBe(origem);
+    },
+  );
+
+  it('não libera o CORS para uma origem fora da lista', async () => {
+    const response = await preflight('http://evil.example');
+
+    expect(response.headers.get('access-control-allow-origin')).toBeNull();
   });
 
   it('publica o contrato OpenAPI pela rota HTTP', async () => {

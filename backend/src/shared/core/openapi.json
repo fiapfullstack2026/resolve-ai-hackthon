@@ -45,6 +45,8 @@
                   "id": "66ba0148295f73a3bbc12301",
                   "nome": "Ana Silva",
                   "email": "ana@example.com",
+                  "bloco": "B",
+                  "apartamento": "204",
                   "perfil": "SOLICITANTE",
                   "createdAt": "2026-11-26T17:00:00.000Z",
                   "updatedAt": "2026-11-26T17:00:00.000Z"
@@ -73,6 +75,8 @@
               "example": {
                 "nome": "Ana Silva",
                 "email": "ana@example.com",
+                "bloco": "B",
+                "apartamento": "204",
                 "senha": "senha-de-exemplo"
               }
             }
@@ -105,6 +109,8 @@
                     "id": "66ba0148295f73a3bbc12301",
                     "nome": "Ana Silva",
                     "email": "ana@example.com",
+                    "bloco": "B",
+                    "apartamento": "204",
                     "perfil": "SOLICITANTE",
                     "createdAt": "2026-11-26T17:00:00.000Z",
                     "updatedAt": "2026-11-26T17:00:00.000Z"
@@ -167,6 +173,8 @@
                   "id": "66ba0148295f73a3bbc12301",
                   "nome": "Ana Silva",
                   "email": "ana@example.com",
+                  "bloco": "B",
+                  "apartamento": "204",
                   "perfil": "SOLICITANTE",
                   "createdAt": "2026-11-26T17:00:00.000Z",
                   "updatedAt": "2026-11-26T17:00:00.000Z"
@@ -1172,6 +1180,8 @@
         "required": [
           "nome",
           "email",
+          "bloco",
+          "apartamento",
           "senha"
         ],
         "properties": {
@@ -1182,6 +1192,18 @@
           "email": {
             "type": "string",
             "format": "email"
+          },
+          "bloco": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "description": "Bloco da unidade, digitado pelo solicitante."
+          },
+          "apartamento": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "description": "Apartamento ou número da unidade."
           },
           "senha": {
             "type": "string",
@@ -1233,6 +1255,18 @@
           "email": {
             "type": "string",
             "format": "email"
+          },
+          "bloco": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "description": "Bloco da unidade. Presente em contas SOLICITANTE."
+          },
+          "apartamento": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "description": "Apartamento da unidade. Presente em contas SOLICITANTE."
           },
           "perfil": {
             "$ref": "#/components/schemas/Perfil"

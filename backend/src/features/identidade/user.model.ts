@@ -6,6 +6,9 @@ export type Perfil = (typeof PERFIS)[number];
 export interface IUser {
   nome: string;
   email: string;
+  /** Unidade do SOLICITANTE. Contas GESTOR não têm. */
+  bloco?: string;
+  apartamento?: string;
   senhaHash: string;
   perfil: Perfil;
   createdAt: Date;
@@ -16,6 +19,8 @@ const userSchema = new Schema<IUser>(
   {
     nome: { type: String, trim: true, required: true },
     email: { type: String, trim: true, lowercase: true, required: true, unique: true },
+    bloco: { type: String, trim: true },
+    apartamento: { type: String, trim: true },
     senhaHash: { type: String, required: true, select: false },
     perfil: { type: String, enum: PERFIS, required: true, default: 'SOLICITANTE' },
   },

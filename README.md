@@ -40,8 +40,15 @@ docker compose up --build --wait
 | Health check da API | http://localhost:3000/health |
 | Swagger UI | http://localhost:3000/docs/ |
 | OpenAPI JSON | http://localhost:3000/openapi.json |
+| MongoDB | mongodb://localhost:27017/?directConnection=true |
 
-O MongoDB é acessível aos serviços pela rede do Compose. Os volumes `mongo-data` e `uploads` persistem entre reinicializações. As alterações em `backend/src` e `frontend/src` são visíveis nos containers. Reconstrua as imagens após alterar dependências ou configurações do workspace.
+Os serviços acessam o MongoDB pela rede do Compose, em `mongodb://mongo:27017/resolve_ai`. Os volumes `mongo-data` e `uploads` persistem entre reinicializações. As alterações em `backend/src` e `frontend/src` são visíveis nos containers. Reconstrua as imagens após alterar dependências ou configurações do workspace.
+
+### Acessar o banco
+
+O Compose publica o MongoDB apenas em `127.0.0.1`, sem autenticação, para uso local. No MongoDB Compass, conecte em `mongodb://localhost:27017/?directConnection=true` e abra o banco `resolve_ai`. As contas ficam na coleção `users`, com a senha guardada apenas como hash bcrypt em `senhaHash`. Se a porta 27017 já estiver em uso na sua máquina, defina outra em `MONGO_PORT` no `.env` e ajuste a porta da conexão.
+
+Para usar o shell do MongoDB sem instalar nada, rode `docker compose exec mongo mongosh resolve_ai`.
 
 ## Contratos e pontos de implementação
 
@@ -74,12 +81,14 @@ docker compose --env-file .env.example config --quiet
 
 Use `npm run test:watch` durante o desenvolvimento. Coloque os testes unitários junto ao código da slice, com sufixo `.spec.ts` ou `.test.ts`. O [teste de identidade](backend/src/features/identidade/user.repository.spec.ts) substitui o model Mongoose por um mock e roda sem MongoDB.
 
+`npm test` roda as suítes unitárias do backend e do frontend. No frontend, o Vitest usa jsdom e Testing Library; use o sufixo `.spec.tsx` para componentes. O [teste da tela de cadastro](frontend/src/features/identidade/cadastro-page.spec.tsx) substitui a chamada à API por um mock. Para acompanhar só o frontend, rode `npm run test:watch --workspace frontend`.
+
 ### Testes de integração
 
 A suíte em `backend/test/integration` exercita a API Express por HTTP e a persistência Mongoose com MongoDB real. Execute na raiz com um MongoDB de teste disponível, por exemplo em um container separado.
 
 ```sh
-docker run --rm -d --name resolve-ai-test-mongo -p 127.0.0.1:27018:27017 mongo:8.0
+docker run --rm -d --name resolve-ai-test-mongo -p 127.0.0.1:27018:27017 mongo:8.2
 docker exec resolve-ai-test-mongo mongosh --quiet --eval 'db.adminCommand({ ping: 1 })'
 npm run test:integration
 docker stop resolve-ai-test-mongo
