@@ -2,15 +2,17 @@ import cors from 'cors';
 import express from 'express';
 import mongoose from 'mongoose';
 import swaggerUi from 'swagger-ui-express';
-import { gestorRouter } from './features/gestor/gestor.routes.js';
+import { criarGestorRouter } from './features/gestor/gestor.routes.js';
 import { criarIdentidadeRouter } from './features/identidade/identidade.routes.js';
 import type { ConfigSessao } from './features/identidade/token.js';
-import { solicitanteRouter } from './features/solicitante/solicitante.routes.js';
+import { criarSolicitanteRouter } from './features/solicitante/solicitante.routes.js';
+import { criarAcesso } from './shared/core/auth.js';
 import { tratarErros } from './shared/core/http-errors.js';
 import openApi from './shared/core/openapi.json' with { type: 'json' };
 
 export function createApp(corsOrigin: string | string[], sessao: ConfigSessao) {
   const app = express();
+  const acesso = criarAcesso(sessao);
 
   app.disable('x-powered-by');
   app.use(cors({ origin: corsOrigin }));
@@ -25,7 +27,7 @@ export function createApp(corsOrigin: string | string[], sessao: ConfigSessao) {
     response.json(openApi);
   });
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApi));
-  app.use('/api/v1', criarIdentidadeRouter(sessao), solicitanteRouter, gestorRouter);
+  app.use('/api/v1', criarIdentidadeRouter(sessao, acesso), criarSolicitanteRouter(acesso), criarGestorRouter(acesso));
 
   app.use((_request, response) => {
     response.status(404).json({ codigo: 'NAO_ENCONTRADO', mensagem: 'Rota não encontrada.' });

@@ -1,12 +1,20 @@
 import { Router } from 'express';
+import type { Acesso } from '../../shared/core/auth.js';
 import { notImplemented } from '../../shared/core/not-implemented.js';
 
-export const solicitanteRouter = Router();
+/** Permissões conforme `x-perfis` do OpenAPI. */
+export function criarSolicitanteRouter({ autenticado, comPerfil }: Acesso) {
+  const router = Router();
+  const soSolicitante = [autenticado, comPerfil('SOLICITANTE')];
+  const ambos = [autenticado, comPerfil('SOLICITANTE', 'GESTOR')];
 
-solicitanteRouter.post('/ocorrencias', notImplemented);
-solicitanteRouter.get('/ocorrencias/minhas', notImplemented);
-solicitanteRouter.get('/ocorrencias/:id', notImplemented);
-solicitanteRouter.get('/ocorrencias/:id/historico', notImplemented);
-solicitanteRouter.get('/ocorrencias/:id/imagem', notImplemented);
-solicitanteRouter.post('/ocorrencias/:id/comentarios', notImplemented);
-solicitanteRouter.post('/ocorrencias/:id/avaliacao', notImplemented);
+  router.post('/ocorrencias', soSolicitante, notImplemented);
+  router.get('/ocorrencias/minhas', soSolicitante, notImplemented);
+  router.get('/ocorrencias/:id', ambos, notImplemented);
+  router.get('/ocorrencias/:id/historico', ambos, notImplemented);
+  router.get('/ocorrencias/:id/imagem', ambos, notImplemented);
+  router.post('/ocorrencias/:id/comentarios', ambos, notImplemented);
+  router.post('/ocorrencias/:id/avaliacao', soSolicitante, notImplemented);
+
+  return router;
+}

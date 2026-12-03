@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { API_BASE_URL, ApiError, apiPost } from './api';
+import { API_BASE_URL, ApiError, aoReceberNaoAutenticado, apiGet, apiPost } from './api';
 
 const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
@@ -44,5 +44,50 @@ describe('apiPost', () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
 
     await expect(apiPost('/x', {})).rejects.toMatchObject({ status: 0, codigo: 'SEM_CONEXAO' });
+  });
+});
+
+describe('apiGet', () => {
+  afterEach(() => {
+    fetchMock.mockReset();
+  });
+
+  it('envia o token no cabeçalho Authorization, sem corpo', async () => {
+    fetchMock.mockResolvedValue(json(200, { id: '1' }));
+
+    await expect(apiGet('/auth/me', 'tok')).resolves.toEqual({ id: '1' });
+    expect(fetchMock).toHaveBeenCalledWith(`${API_BASE_URL}/auth/me`, { method: 'GET', headers: { Authorization: 'Bearer tok' } });
+  });
+
+  it('avisa quem trata a perda de sessão quando a API responde 401 ao token', async () => {
+    const tratar = vi.fn();
+    const desfazer = aoReceberNaoAutenticado(tratar);
+    fetchMock.mockResolvedValue(json(401, { codigo: 'NAO_AUTENTICADO', mensagem: 'Credenciais ou token inválidos.' }));
+
+    await expect(apiGet('/auth/me', 'tok')).rejects.toMatchObject({ status: 401, codigo: 'NAO_AUTENTICADO' });
+    expect(tratar).toHaveBeenCalledOnce();
+    desfazer();
+  });
+
+  it('não trata 403 nem falha de conexão como perda de sessão', async () => {
+    const tratar = vi.fn();
+    const desfazer = aoReceberNaoAutenticado(tratar);
+    fetchMock.mockResolvedValueOnce(json(403, { codigo: 'ACESSO_NEGADO', mensagem: 'Seu perfil não permite esta operação.' }));
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+    await expect(apiGet('/gestao/dashboard', 'tok')).rejects.toMatchObject({ status: 403 });
+    await expect(apiGet('/gestao/dashboard', 'tok')).rejects.toMatchObject({ status: 0 });
+    expect(tratar).not.toHaveBeenCalled();
+    desfazer();
+  });
+
+  it('não trata como perda de sessão o 401 de uma chamada sem token (login)', async () => {
+    const tratar = vi.fn();
+    const desfazer = aoReceberNaoAutenticado(tratar);
+    fetchMock.mockResolvedValue(json(401, { codigo: 'NAO_AUTENTICADO', mensagem: 'x' }));
+
+    await expect(apiPost('/auth/login', {})).rejects.toMatchObject({ status: 401 });
+    expect(tratar).not.toHaveBeenCalled();
+    desfazer();
   });
 });

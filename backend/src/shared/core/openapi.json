@@ -188,9 +188,6 @@
           },
           "401": {
             "$ref": "#/components/responses/Erro401"
-          },
-          "501": {
-            "$ref": "#/components/responses/Erro501"
           }
         }
       }
