@@ -8,7 +8,7 @@ import { solicitanteRouter } from './features/solicitante/solicitante.routes.js'
 import { tratarErros } from './shared/core/http-errors.js';
 import openApi from './shared/core/openapi.json' with { type: 'json' };
 
-export function createApp(corsOrigin: string) {
+export function createApp(corsOrigin: string | string[]) {
   const app = express();
 
   app.disable('x-powered-by');
