@@ -20,7 +20,7 @@ Instruções para pessoas e assistentes de IA que trabalham neste monorepo TypeS
 
 ## Frontend
 
-- Use as telas e componentes do [Figma do Resolve Aí](https://www.figma.com/design/TMR10PuLV3aag7zr81cTy4/Resolve-A%C3%AD-%E2%80%94-Telas-e-componentes) como referência visual. Siga o layout, a tipografia, as cores, o espaçamento e as variantes documentadas. Se faltar um estado ou interação no Figma, leve a proposta ao PR para revisão.
+- Use as telas e componentes do [Figma do Resolve Aí](https://www.figma.com/design/wfB2kgMYlLsFwKg3fSguFG/Resolve-A%C3%AD-%E2%80%94-Telas-e-componentes?m=auto&t=cGbty53AYES1l3ZQ-6) como referência visual. Siga o layout, a tipografia, as cores, o espaçamento e as variantes documentadas. Se faltar um estado ou interação no Figma, leve a proposta ao PR para revisão.
 - Procure componentes existentes antes de criar botões, campos, cartões ou outros controles. Mantenha componentes específicos na própria funcionalidade e compartilhe os usados em mais de uma área. Use Tailwind e reaproveite os estilos existentes.
 - Use React Router e a [composição de rotas existente](frontend/src/shared/core/app.tsx). Para novos formulários, siga os exemplos do projeto quando disponíveis e use React Hook Form e Zod quando houver validação estruturada.
 - Para fluxos com API, trate carregamento, erro e estado vazio quando aplicáveis. Mostre o resultado de envios, associe rótulos e mensagens de validação aos campos e mantenha as ações acessíveis pelo teclado. As permissões do frontend orientam a navegação e a interface. A API decide se a operação é autorizada.
