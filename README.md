@@ -60,11 +60,31 @@ Na transição de status, use o status anterior como condição da atualização
 
 ## Provisionar um gestor
 
-Preencha `SEED_GESTOR_NOME`, `SEED_GESTOR_EMAIL` e `SEED_GESTOR_SENHA` em `.env`. Com o MongoDB em execução, rode o comando na raiz. O seed usa bcrypt e preserva uma conta existente com o mesmo e-mail.
+O comando `seed:gestor` cria a conta inicial de gestão (perfil `GESTOR`). Ele lê estas variáveis de `.env`:
+
+| Variável | Regra |
+| --- | --- |
+| `MONGODB_URI` | URI do MongoDB (`mongodb://` ou `mongodb+srv://`). |
+| `SEED_GESTOR_NOME` | Nome do gestor, não vazio. |
+| `SEED_GESTOR_EMAIL` | E-mail válido. É normalizado (minúsculas, sem espaços nas pontas). |
+| `SEED_GESTOR_SENHA` | De 8 caracteres a 72 bytes. Grava só o hash bcrypt (custo 12). |
+
+Com o MongoDB em execução, rode na raiz:
 
 ```sh
 docker compose run --rm --no-deps --env-from-file .env backend npm run seed:gestor
 ```
+
+Sem Docker, exporte as variáveis e rode `npm run seed:gestor` na raiz.
+
+O seed é idempotente: rodar de novo com o mesmo e-mail não altera nome, senha nem perfil da conta existente e não cria duplicata. A saída informa o resultado:
+
+- `Conta GESTOR criada.` (código de saída 0);
+- `Já existe uma conta GESTOR para esse e-mail. Conta preservada.` (0);
+- `Esse e-mail já pertence a uma conta que não é GESTOR...` (1): uma conta de solicitante com o mesmo e-mail **não** é promovida; use outro e-mail;
+- `Confira MONGODB_URI e as variáveis SEED_GESTOR_*...` (1): alguma variável está ausente ou inválida.
+
+A senha nunca é impressa. Para trocar a senha do gestor, altere a conta diretamente no banco; o seed não sobrescreve contas.
 
 ## Verificação
 

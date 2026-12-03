@@ -1,13 +1,20 @@
-import bcrypt from 'bcrypt';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import { mongoUriSchema } from '../../shared/core/env.js';
 import { contaSchema } from './identidade.schemas.js';
+import { provisionarGestor } from './provisionar-gestor.js';
 import { User } from './user.model.js';
+
+const MENSAGENS = {
+  criada: 'Conta GESTOR criada.',
+  preservada: 'Já existe uma conta GESTOR para esse e-mail. Conta preservada.',
+  'preservada-sem-perfil-gestor':
+    'Esse e-mail já pertence a uma conta que não é GESTOR. Nada foi alterado; use outro e-mail.',
+} as const;
 
 async function seedGestor() {
   const mongoUri = mongoUriSchema.parse(process.env.MONGODB_URI);
-  const { nome, email, senha } = contaSchema.parse({
+  const conta = contaSchema.parse({
     nome: process.env.SEED_GESTOR_NOME,
     email: process.env.SEED_GESTOR_EMAIL,
     senha: process.env.SEED_GESTOR_SENHA,
@@ -17,26 +24,9 @@ async function seedGestor() {
     await mongoose.connect(mongoUri);
     await User.init();
 
-    if (await User.exists({ email })) {
-      console.log('Já existe uma conta para esse e-mail. Conta preservada.');
-      return;
-    }
-
-    const senhaHash = await bcrypt.hash(senha, 12);
-    const now = new Date();
-    const result = await User.updateOne(
-      { email },
-      {
-        $setOnInsert: {
-          nome, senhaHash, perfil: 'GESTOR', createdAt: now, updatedAt: now,
-        },
-      },
-      { upsert: true, timestamps: false, runValidators: true },
-    );
-
-    console.log(result.upsertedCount === 1
-      ? 'Conta GESTOR criada.'
-      : 'Já existe uma conta para esse e-mail. Conta preservada.');
+    const resultado = await provisionarGestor(conta);
+    console.log(MENSAGENS[resultado]);
+    if (resultado === 'preservada-sem-perfil-gestor') process.exitCode = 1;
   } finally {
     await mongoose.disconnect();
   }

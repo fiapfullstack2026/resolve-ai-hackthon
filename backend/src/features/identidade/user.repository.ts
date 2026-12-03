@@ -20,3 +20,17 @@ export function buscarUsuarioPorId(id: string) {
   if (!/^[0-9a-f]{24}$/i.test(id)) return Promise.resolve(null);
   return User.findById(id).exec();
 }
+
+/**
+ * Cria a conta GESTOR só se o e-mail ainda não existir, em uma operação atômica (upsert com `$setOnInsert`):
+ * duas execuções simultâneas não duplicam nem sobrescrevem. Retorna `true` se criou.
+ */
+export async function criarGestorSeAusente(dados: Pick<NovoUsuario, 'nome' | 'email' | 'senhaHash'>) {
+  const agora = new Date();
+  const resultado = await User.updateOne(
+    { email: dados.email },
+    { $setOnInsert: { ...dados, perfil: 'GESTOR', createdAt: agora, updatedAt: agora } },
+    { upsert: true, timestamps: false, runValidators: true },
+  );
+  return resultado.upsertedCount === 1;
+}
