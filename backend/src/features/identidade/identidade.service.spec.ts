@@ -1,14 +1,17 @@
+import jwt from 'jsonwebtoken';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '../../shared/core/http-errors.js';
-import { BCRYPT_CUSTO, cadastrarSolicitante } from './identidade.service.js';
+import { autenticar, BCRYPT_CUSTO, cadastrarSolicitante } from './identidade.service.js';
 
-const { hash, criarUsuario } = vi.hoisted(() => ({ hash: vi.fn(), criarUsuario: vi.fn() }));
+const { hash, compare, criarUsuario, buscarCredenciaisPorEmail } = vi.hoisted(() => ({
+  hash: vi.fn(), compare: vi.fn(), criarUsuario: vi.fn(), buscarCredenciaisPorEmail: vi.fn(),
+}));
 
-vi.mock('bcrypt', () => ({ default: { hash } }));
-vi.mock('./user.repository.js', () => ({ criarUsuario }));
+vi.mock('bcrypt', () => ({ default: { hash, compare } }));
+vi.mock('./user.repository.js', () => ({ criarUsuario, buscarCredenciaisPorEmail }));
 
 const entrada = {
-  nome: 'Ana Silva', email: 'ana@example.com', bloco: 'B', apartamento: '204', senha: 'senha-segura',
+  nome: 'Ana Silva', email: 'ana@example.com', condominio: 'Residencial Aurora', bloco: 'B', apartamento: '204', senha: 'senha-segura',
 };
 
 describe('cadastrarSolicitante', () => {
@@ -24,7 +27,7 @@ describe('cadastrarSolicitante', () => {
     await expect(cadastrarSolicitante(entrada)).resolves.toBe(usuario);
     expect(hash).toHaveBeenCalledWith('senha-segura', BCRYPT_CUSTO);
     expect(criarUsuario).toHaveBeenCalledWith({
-      nome: 'Ana Silva', email: 'ana@example.com', bloco: 'B', apartamento: '204',
+      nome: 'Ana Silva', email: 'ana@example.com', condominio: 'Residencial Aurora', bloco: 'B', apartamento: '204',
       senhaHash: 'hash-gerado', perfil: 'SOLICITANTE',
     });
     expect(JSON.stringify(criarUsuario.mock.calls)).not.toContain('senha-segura');
@@ -43,5 +46,66 @@ describe('cadastrarSolicitante', () => {
     criarUsuario.mockRejectedValue(falha);
 
     await expect(cadastrarSolicitante(entrada)).rejects.toBe(falha);
+  });
+});
+
+describe('autenticar', () => {
+  const config = { jwtSecret: 'segredo-de-teste-com-pelo-menos-32-caracteres', jwtExpiresIn: '1h' };
+  const credenciais = { email: 'ana@example.com', senha: 'senha-segura' };
+  const conta = (perfil: 'SOLICITANTE' | 'GESTOR') => ({ id: '66ba0148295f73a3bbc12301', perfil, senhaHash: 'hash-salvo' });
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it.each(['SOLICITANTE', 'GESTOR'] as const)('emite a sessão de uma conta %s com senha correta', async (perfil) => {
+    const usuario = conta(perfil);
+    buscarCredenciaisPorEmail.mockResolvedValue(usuario);
+    compare.mockResolvedValue(true);
+
+    const sessao = await autenticar(credenciais, config);
+
+    expect(buscarCredenciaisPorEmail).toHaveBeenCalledWith('ana@example.com');
+    expect(compare).toHaveBeenCalledWith('senha-segura', 'hash-salvo');
+    expect(sessao.usuario).toBe(usuario);
+    expect(jwt.verify(sessao.token, config.jwtSecret, { algorithms: ['HS256'] }))
+      .toMatchObject({ sub: usuario.id, perfil });
+  });
+
+  it('recusa a senha incorreta com 401 NAO_AUTENTICADO', async () => {
+    buscarCredenciaisPorEmail.mockResolvedValue(conta('SOLICITANTE'));
+    compare.mockResolvedValue(false);
+
+    const erro = await autenticar(credenciais, config).catch((error: unknown) => error);
+
+    expect(erro).toBeInstanceOf(HttpError);
+    expect(erro).toMatchObject({ status: 401, codigo: 'NAO_AUTENTICADO', mensagem: 'Credenciais ou token inválidos.' });
+  });
+
+  it('dá a mesma resposta para e-mail inexistente e ainda compara contra um hash descartável', async () => {
+    buscarCredenciaisPorEmail.mockResolvedValue(null);
+    compare.mockResolvedValue(false);
+    const inexistente = await autenticar(credenciais, config).catch((error: unknown) => error);
+
+    buscarCredenciaisPorEmail.mockResolvedValue(conta('SOLICITANTE'));
+    const incorreta = await autenticar(credenciais, config).catch((error: unknown) => error);
+
+    expect(inexistente).toMatchObject({ status: 401, codigo: 'NAO_AUTENTICADO' });
+    expect(inexistente).toEqual(incorreta);
+    expect(compare).toHaveBeenNthCalledWith(1, 'senha-segura', expect.stringMatching(/^\$2[aby]\$12\$/));
+  });
+
+  it('nunca autentica uma conta sem hash, mesmo que a comparação passe', async () => {
+    buscarCredenciaisPorEmail.mockResolvedValue({ ...conta('SOLICITANTE'), senhaHash: undefined });
+    compare.mockResolvedValue(true);
+
+    await expect(autenticar(credenciais, config)).rejects.toMatchObject({ status: 401 });
+  });
+
+  it('propaga falhas de persistência sem convertê-las em 401', async () => {
+    const falha = new Error('conexão perdida');
+    buscarCredenciaisPorEmail.mockRejectedValue(falha);
+
+    await expect(autenticar(credenciais, config)).rejects.toBe(falha);
   });
 });

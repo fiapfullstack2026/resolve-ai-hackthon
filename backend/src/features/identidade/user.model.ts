@@ -7,6 +7,7 @@ export interface IUser {
   nome: string;
   email: string;
   /** Unidade do SOLICITANTE. Contas GESTOR não têm. */
+  condominio?: string;
   bloco?: string;
   apartamento?: string;
   senhaHash: string;
@@ -19,6 +20,7 @@ const userSchema = new Schema<IUser>(
   {
     nome: { type: String, trim: true, required: true },
     email: { type: String, trim: true, lowercase: true, required: true, unique: true },
+    condominio: { type: String, trim: true },
     bloco: { type: String, trim: true },
     apartamento: { type: String, trim: true },
     senhaHash: { type: String, required: true, select: false },

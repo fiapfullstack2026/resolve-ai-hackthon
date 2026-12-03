@@ -6,7 +6,7 @@ async function start() {
   const env = loadEnv();
   await mongoose.connect(env.MONGODB_URI);
 
-  const app = createApp(env.CORS_ORIGIN);
+  const app = createApp(env.CORS_ORIGIN, { jwtSecret: env.JWT_SECRET, jwtExpiresIn: env.JWT_EXPIRES_IN });
   const server = app.listen(env.PORT, '0.0.0.0', () => {
     console.log(`API Resolve Aí na porta ${env.PORT}.`);
   });

@@ -3,12 +3,13 @@ import express from 'express';
 import mongoose from 'mongoose';
 import swaggerUi from 'swagger-ui-express';
 import { gestorRouter } from './features/gestor/gestor.routes.js';
-import { identidadeRouter } from './features/identidade/identidade.routes.js';
+import { criarIdentidadeRouter } from './features/identidade/identidade.routes.js';
+import type { ConfigSessao } from './features/identidade/token.js';
 import { solicitanteRouter } from './features/solicitante/solicitante.routes.js';
 import { tratarErros } from './shared/core/http-errors.js';
 import openApi from './shared/core/openapi.json' with { type: 'json' };
 
-export function createApp(corsOrigin: string | string[]) {
+export function createApp(corsOrigin: string | string[], sessao: ConfigSessao) {
   const app = express();
 
   app.disable('x-powered-by');
@@ -24,7 +25,7 @@ export function createApp(corsOrigin: string | string[]) {
     response.json(openApi);
   });
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApi));
-  app.use('/api/v1', identidadeRouter, solicitanteRouter, gestorRouter);
+  app.use('/api/v1', criarIdentidadeRouter(sessao), solicitanteRouter, gestorRouter);
 
   app.use((_request, response) => {
     response.status(404).json({ codigo: 'NAO_ENCONTRADO', mensagem: 'Rota não encontrada.' });

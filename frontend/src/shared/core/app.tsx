@@ -1,5 +1,8 @@
 import { Route, Routes } from 'react-router-dom';
+import { GestorHome } from '../../features/gestor/gestor-home';
 import { CadastroPage } from '../../features/identidade/cadastro-page';
+import { LoginPage } from '../../features/identidade/login-page';
+import { SolicitanteHome } from '../../features/solicitante/solicitante-home';
 
 export function App() {
   return (
@@ -13,7 +16,10 @@ export function App() {
           </main>
         }
       />
+      <Route path="/login" element={<LoginPage />} />
       <Route path="/cadastro" element={<CadastroPage />} />
+      <Route path="/solicitante" element={<SolicitanteHome />} />
+      <Route path="/gestor" element={<GestorHome />} />
     </Routes>
   );
 }

@@ -18,6 +18,9 @@ export function enviarErro(response: Response, erro: HttpError) {
 export const entradaInvalida = () =>
   new HttpError(400, 'ENTRADA_INVALIDA', 'Confira os dados enviados.');
 
+export const naoAutenticado = () =>
+  new HttpError(401, 'NAO_AUTENTICADO', 'Credenciais ou token inválidos.');
+
 function isJsonMalformado(error: unknown) {
   return error instanceof SyntaxError
     && (error as { type?: string }).type === 'entity.parse.failed';

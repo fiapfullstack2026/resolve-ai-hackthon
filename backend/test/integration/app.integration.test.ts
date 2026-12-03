@@ -2,6 +2,7 @@ import { once } from 'node:events';
 import type { Server } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
+import { SESSAO_TESTE } from './config-teste.js';
 import { conectarBancoDeTeste } from './mongo-test.js';
 
 describe('API HTTP', () => {
@@ -9,7 +10,7 @@ describe('API HTTP', () => {
   let baseUrl: string;
 
   beforeAll(async () => {
-    server = createApp(['http://localhost:5173', 'http://127.0.0.1:5173']).listen(0, '127.0.0.1');
+    server = createApp(['http://localhost:5173', 'http://127.0.0.1:5173'], SESSAO_TESTE).listen(0, '127.0.0.1');
     await once(server, 'listening');
     const address = server.address();
     if (!address || typeof address === 'string') {
