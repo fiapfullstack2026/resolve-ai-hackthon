@@ -42,7 +42,49 @@ docker compose up --build --wait
 | OpenAPI JSON | http://localhost:3000/openapi.json |
 | MongoDB | mongodb://localhost:27017/?directConnection=true |
 
-Os serviços acessam o MongoDB pela rede do Compose, em `mongodb://mongo:27017/resolve_ai`. Os volumes `mongo-data` e `uploads` persistem entre reinicializações. As alterações em `backend/src` e `frontend/src` são visíveis nos containers. Reconstrua as imagens após alterar dependências ou configurações do workspace.
+Os serviços acessam o MongoDB pela rede do Compose, em `mongodb://mongo:27017/resolve_ai`. Os volumes `mongo-data` (banco) e `uploads` (imagens, em `UPLOAD_DIR`) persistem entre reinicializações. As alterações em `backend/src` e `frontend/src` são visíveis nos containers. Reconstrua as imagens após alterar dependências ou configurações do workspace.
+
+O `--wait` espera os três serviços ficarem saudáveis: o MongoDB responde ao ping, a API responde `200` em `/health` (que exige a conexão com o banco) e o frontend responde na própria porta. A API só inicia depois que o MongoDB está saudável.
+
+### Configuração
+
+| Variável | Padrão | Uso |
+| --- | --- | --- |
+| `FRONTEND_PORT`, `BACKEND_PORT`, `MONGO_PORT` | 5173, 3000, 27017 | Portas publicadas em `127.0.0.1`. |
+| `MONGODB_URI` | `mongodb://mongo:27017/resolve_ai` | Conexão da API com o banco. |
+| `JWT_SECRET` | veja `.env.example` | Obrigatória, com pelo menos 32 caracteres. Troque fora do desenvolvimento local. |
+| `JWT_EXPIRES_IN` | `1h` | Duração da sessão. |
+| `UPLOAD_DIR` | `/app/uploads` | Pasta das imagens, montada no volume `uploads`. |
+| `CORS_ORIGIN`, `VITE_API_BASE_URL` | derivados das portas | Descomente no `.env` só para usar outro host. |
+
+Para mudar as portas, altere apenas `FRONTEND_PORT`, `BACKEND_PORT` e `MONGO_PORT`: o CORS da API e a URL da API no frontend acompanham. Como o `.env` é só uma cópia do `.env.example`, quem já criou o `.env` antes dessa mudança deve remover as linhas `CORS_ORIGIN` e `VITE_API_BASE_URL` se alterar as portas.
+
+### Validar o ambiente
+
+```sh
+docker compose --env-file .env.example config --quiet   # valida o Compose
+docker compose up --build --wait                        # sobe e espera a saúde dos serviços
+curl http://localhost:3000/health                       # {"status":"ok"}
+curl -I http://localhost:3000/docs/                     # Swagger UI, 200
+curl -I http://localhost:5173/                          # frontend, 200
+```
+
+Para conferir a persistência, crie uma conta pela tela de cadastro (ou `POST /api/v1/auth/cadastro`) e um arquivo no volume de uploads, depois reinicie:
+
+```sh
+docker compose exec backend sh -c 'echo teste > "$UPLOAD_DIR/teste.txt"'
+docker compose restart                                  # ou: docker compose down && docker compose up --wait
+docker compose exec backend sh -c 'cat "$UPLOAD_DIR/teste.txt"'   # teste
+```
+
+O login com a conta criada continua funcionando e o arquivo continua lá. `docker compose down` mantém os volumes; `docker compose down -v` apaga o banco e os uploads.
+
+Para testar sem afetar o seu ambiente, use outro nome de projeto, outras portas e volumes próprios, e remova tudo no final:
+
+```sh
+docker compose -p resolve-ai-smoke --env-file meu-teste.env up --build --wait -d
+docker compose -p resolve-ai-smoke --env-file meu-teste.env down -v
+```
 
 ### Acessar o banco
 
