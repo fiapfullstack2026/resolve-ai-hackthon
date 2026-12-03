@@ -46,11 +46,11 @@ export function LoginPage() {
   });
 
   return (
-    <AuthLayout>
-      <h1 className="text-[30px] font-extrabold leading-normal">Entrar</h1>
+    <AuthLayout espacamento={20}>
+      <h1 className="text-[30px] font-extrabold leading-normal">Entrar na plataforma</h1>
       <SegmentedTabs label="Acesso" tabs={ABAS} />
 
-      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-[15px]" aria-label="Entrar">
+      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5" aria-label="Entrar">
         <TextField
           label="E-mail"
           type="email"

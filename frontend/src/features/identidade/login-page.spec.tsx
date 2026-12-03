@@ -48,7 +48,7 @@ describe('LoginPage', () => {
   it('mostra o formulário, a aba Entrar ativa e o caminho para criar conta', () => {
     renderizar();
 
-    expect(screen.getByRole('heading', { name: 'Entrar', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Entrar na plataforma', level: 1 })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByLabelText('E-mail')).toBeInTheDocument();
     expect(screen.getByLabelText('Senha')).toHaveAttribute('type', 'password');
