@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../shared/core/api';
 import type { Sessao, Usuario } from './identidade.api';
 import { LoginPage } from './login-page';
@@ -116,5 +116,41 @@ describe('LoginPage', () => {
     expect(botao).toBeDisabled();
     concluir(sessaoDe('SOLICITANTE'));
     expect(await screen.findByRole('heading', { name: 'Área do solicitante' })).toBeInTheDocument();
+  });
+
+  describe('limite de tentativas', () => {
+    afterEach(() => { vi.useRealTimers(); });
+
+    it('mostra o aviso, desabilita o envio e conta o tempo de espera no botão', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      entrar.mockRejectedValue(new ApiError(429, 'LIMITE_EXCEDIDO', 'Muitas tentativas.', 125));
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      renderizar();
+
+      await preencher(user);
+      await enviar(user);
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Muitas tentativas.');
+      const botao = screen.getByRole('button', { name: /^Aguarde 2 min/ });
+      expect(botao).toBeDisabled();
+      expect(screen.getByLabelText('E-mail')).toHaveValue('marina@example.com');
+      expect(screen.queryByText('E-mail ou senha incorretos.')).not.toBeInTheDocument();
+      expect(lerSessao()).toBeNull();
+    });
+
+    it('libera o envio quando o tempo acaba e some o aviso', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      entrar.mockRejectedValue(new ApiError(429, 'LIMITE_EXCEDIDO', 'Muitas tentativas.', 2));
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      renderizar();
+      await preencher(user);
+      await enviar(user);
+      expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+      await act(async () => { await vi.advanceTimersByTimeAsync(2500); });
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Entrar' })).toBeEnabled();
+    });
   });
 });

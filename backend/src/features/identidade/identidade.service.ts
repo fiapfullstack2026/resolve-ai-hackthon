@@ -16,6 +16,14 @@ export type Login = z.infer<typeof loginSchema>;
 // para que e-mail inexistente e senha incorreta levem o mesmo tempo e deem a mesma resposta.
 const HASH_INEXISTENTE = '$2b$12$knga72F4/tzkxbYo7PSOne2gWvf8dRIkKUc0aYQW6Rc4KotUsrZRG';
 
+/** Mesma resposta de qualquer 400, mas distinguível por quem conta convites inválidos para o limite de tentativas. */
+export class ConviteInvalidoError extends HttpError {
+  constructor() {
+    const { status, codigo, mensagem } = entradaInvalida();
+    super(status, codigo, mensagem);
+  }
+}
+
 function isEmailDuplicado(error: unknown) {
   return typeof error === 'object' && error !== null && (error as { code?: unknown }).code === 11000;
 }
@@ -25,7 +33,7 @@ export async function cadastrarSolicitante({ nome, email, codigoConvite, bloco, 
   // inválida, sem revelar se há condomínio. É conferido antes do bcrypt e antes do e-mail, que só aparece como 409
   // para quem tem um convite válido.
   const condominio = await buscarCondominioPorConvite(hashConvite(codigoConvite));
-  if (!condominio) throw entradaInvalida();
+  if (!condominio) throw new ConviteInvalidoError();
 
   const senhaHash = await bcrypt.hash(senha, BCRYPT_CUSTO);
   try {

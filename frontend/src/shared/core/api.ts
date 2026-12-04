@@ -6,6 +6,8 @@ export class ApiError extends Error {
     readonly status: number,
     readonly codigo: string,
     mensagem: string,
+    /** Segundos de espera informados pela API (cabeçalho `Retry-After`), no 429. */
+    readonly retryAfter?: number,
   ) {
     super(mensagem);
     this.name = 'ApiError';
@@ -44,10 +46,12 @@ async function requisitar<T>(metodo: 'GET' | 'POST', path: string, body?: unknow
     // Só um token enviado e recusado derruba a sessão; o 401 do login não passa por aqui.
     if (response.status === 401 && token) aoPerderSessao?.();
     const erro = data as { codigo?: string; mensagem?: string } | null;
+    const espera = Number.parseInt(response.headers.get('Retry-After') ?? '', 10);
     throw new ApiError(
       response.status,
       erro?.codigo ?? 'ERRO_DESCONHECIDO',
       erro?.mensagem ?? 'Não foi possível concluir a operação.',
+      response.status === 429 && espera > 0 ? espera : undefined,
     );
   }
   return data as T;

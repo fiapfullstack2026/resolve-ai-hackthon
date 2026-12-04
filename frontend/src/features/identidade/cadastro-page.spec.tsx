@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../shared/core/api';
 import { CadastroPage } from './cadastro-page';
 
@@ -154,5 +154,39 @@ describe('CadastroPage', () => {
     expect(screen.getByRole('button', { name: 'Criando conta…' })).toBeDisabled();
     concluir({ id: '1', nome: 'Marina Souza', email: 'marina@example.com', perfil: 'SOLICITANTE', createdAt: '', updatedAt: '' });
     expect(await screen.findByRole('heading', { name: 'Conta criada!' })).toBeInTheDocument();
+  });
+
+  describe('limite de tentativas', () => {
+    afterEach(() => { vi.useRealTimers(); });
+
+    it('mostra o aviso e desabilita o envio com a contagem, sem culpar o convite', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      cadastrar.mockRejectedValue(new ApiError(429, 'LIMITE_EXCEDIDO', 'Muitas tentativas.', 90));
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      renderizar();
+
+      await preencher(user);
+      await user.click(screen.getByRole('button', { name: 'Criar conta' }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Muitas tentativas.');
+      expect(screen.getByRole('button', { name: /^Aguarde 1 min/ })).toBeDisabled();
+      expect(screen.getByLabelText('Código de convite')).toHaveValue('Zk3q8R1vT0wYb7NfLd2xHc5P-eJm9AaU');
+      expect(screen.queryByText(/Código de convite inválido/)).not.toBeInTheDocument();
+    });
+
+    it('libera o envio quando o tempo acaba', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      cadastrar.mockRejectedValue(new ApiError(429, 'LIMITE_EXCEDIDO', 'Muitas tentativas.', 2));
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      renderizar();
+      await preencher(user);
+      await user.click(screen.getByRole('button', { name: 'Criar conta' }));
+      expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+      await act(async () => { await vi.advanceTimersByTimeAsync(2500); });
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Criar conta' })).toBeEnabled();
+    });
   });
 });

@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiError } from '../../shared/core/api';
+import { ehLimiteExcedido, formatarEspera, useEsperaDeLimite } from '../../shared/core/espera-limite';
+import { AvisoLimite } from '../../shared/ui/aviso-limite';
 import { Button } from '../../shared/ui/button';
 import { Note } from '../../shared/ui/note';
 import { SegmentedTabs } from '../../shared/ui/segmented-tabs';
@@ -24,11 +26,16 @@ export function LoginPage() {
   const navigate = useNavigate();
   const { iniciar } = useSessao();
   const [erroGeral, setErroGeral] = useState<string | null>(null);
+  const { restante, iniciar: iniciarEspera } = useEsperaDeLimite();
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginForm, unknown, LoginFormValido>({
     resolver: zodResolver(loginFormSchema),
     defaultValues: { email: '', senha: '' },
   });
+
+  const rotuloDoBotao = restante > 0
+    ? `Aguarde ${formatarEspera(restante)}`
+    : isSubmitting ? 'Entrando…' : 'Entrar';
 
   const onSubmit = handleSubmit(async (credenciais) => {
     setErroGeral(null);
@@ -37,7 +44,10 @@ export function LoginPage() {
       iniciar(sessao);
       navigate(areaDoPerfil(sessao.usuario.perfil), { replace: true });
     } catch (error) {
-      if (error instanceof ApiError && (error.status === 401 || error.status === 400)) {
+      if (ehLimiteExcedido(error)) {
+        iniciarEspera(error.retryAfter);
+        setErroGeral(null);
+      } else if (error instanceof ApiError && (error.status === 401 || error.status === 400)) {
         // Uma resposta só para e-mail inexistente e senha incorreta, como a API.
         setErroGeral(CREDENCIAIS_INVALIDAS);
       } else {
@@ -69,9 +79,10 @@ export function LoginPage() {
         />
 
         {erroGeral && <Note role="alert">{erroGeral}</Note>}
+        {restante > 0 && <AvisoLimite />}
 
-        <Button type="submit" className="w-full" disabled={isSubmitting} aria-busy={isSubmitting}>
-          {isSubmitting ? 'Entrando…' : 'Entrar'}
+        <Button type="submit" className="w-full" disabled={isSubmitting || restante > 0} aria-busy={isSubmitting}>
+          {rotuloDoBotao}
         </Button>
       </form>
 

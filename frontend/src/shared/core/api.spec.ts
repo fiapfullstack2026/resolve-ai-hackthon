@@ -32,6 +32,26 @@ describe('apiPost', () => {
     expect(erro).toMatchObject({ status: 409, codigo: 'CONFLITO', message: 'Já existe uma conta com este e-mail.' });
   });
 
+  it('lê o Retry-After do 429 em segundos', async () => {
+    fetchMock.mockResolvedValue(new Response(
+      JSON.stringify({ codigo: 'LIMITE_EXCEDIDO', mensagem: 'Muitas tentativas.' }),
+      { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '90' } },
+    ));
+
+    await expect(apiPost('/auth/login', {})).rejects.toMatchObject({ status: 429, codigo: 'LIMITE_EXCEDIDO', retryAfter: 90 });
+  });
+
+  it.each([['ausente', undefined], ['ilegível', 'em breve'], ['zero', '0']])('deixa retryAfter indefinido quando o cabeçalho é %s', async (_caso, valor) => {
+    fetchMock.mockResolvedValue(new Response(
+      JSON.stringify({ codigo: 'LIMITE_EXCEDIDO', mensagem: 'Muitas tentativas.' }),
+      { status: 429, headers: valor === undefined ? {} : { 'Retry-After': valor } },
+    ));
+
+    const erro = await apiPost('/auth/login', {}).catch((error: unknown) => error);
+    expect(erro).toMatchObject({ status: 429 });
+    expect((erro as ApiError).retryAfter).toBeUndefined();
+  });
+
   it('usa uma mensagem genérica quando a resposta de erro não é JSON', async () => {
     fetchMock.mockResolvedValue(new Response('Bad Gateway', { status: 502 }));
 

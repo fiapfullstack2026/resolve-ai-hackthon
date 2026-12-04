@@ -56,6 +56,10 @@ O `--wait` espera os três serviços ficarem saudáveis: o MongoDB responde ao p
 | `JWT_EXPIRES_IN` | `1h` | Duração da sessão. |
 | `UPLOAD_DIR` | `/app/uploads` | Pasta das imagens, montada no volume `uploads`. |
 | `CORS_ORIGIN`, `VITE_API_BASE_URL` | derivados das portas | Descomente no `.env` só para usar outro host. |
+| `LIMITE_JANELA_MINUTOS` | 15 | Janela do [limite de tentativas](#limite-de-tentativas-de-login-e-cadastro). |
+| `LIMITE_LOGIN_POR_EMAIL`, `LIMITE_LOGIN_POR_IP` | 5, 20 | Falhas de login permitidas na janela. |
+| `LIMITE_CADASTRO_POR_IP`, `LIMITE_CONVITE_INVALIDO_POR_IP` | 20, 5 | Cadastros e cadastros com convite inválido permitidos na janela. |
+| `TRUST_PROXY` | `false` | `false` ou o número de proxies confiáveis à frente da API. |
 
 Para mudar as portas, altere apenas `FRONTEND_PORT`, `BACKEND_PORT` e `MONGO_PORT`: o CORS da API e a URL da API no frontend acompanham. Como o `.env` é só uma cópia do `.env.example`, quem já criou o `.env` antes dessa mudança deve remover as linhas `CORS_ORIGIN` e `VITE_API_BASE_URL` se alterar as portas.
 
@@ -99,6 +103,26 @@ O [contrato OpenAPI](backend/src/shared/core/openapi.json) agrupa as operações
 Use os schemas Zod de cada slice para validar as entradas. Na abertura, o parser multipart entrega a imagem separadamente dos campos de texto. Guarde a referência interna da imagem no modelo e devolva ao cliente a URL de acesso autorizada.
 
 Na transição de status, use o status anterior como condição da atualização e grave o novo status e o item de histórico na mesma operação MongoDB. Para `RESOLVIDA`, inclua a solução nessa atualização. Use o usuário autenticado e o horário do servidor para preencher o histórico.
+
+## Limite de tentativas de login e cadastro
+
+`POST /auth/login` e `POST /auth/cadastro` têm limite de tentativas por janela de tempo, aplicado no servidor antes da consulta ao banco e do bcrypt. Ao passar do limite, a API responde `429` com `{codigo: "LIMITE_EXCEDIDO", mensagem}` e o cabeçalho `Retry-After` (segundos). O frontend mostra o tempo de espera e desabilita o envio até lá.
+
+| Contagem | Chave | Padrão | O que conta |
+| --- | --- | --- | --- |
+| Login por e-mail | e-mail normalizado | 5 | Falhas, mesmo quando a conta não existe. Login correto zera. |
+| Login por IP | IP do cliente | 20 | Falhas. Login correto devolve a tentativa. |
+| Cadastro por IP | IP do cliente | 20 | Toda tentativa com entrada válida. |
+| Convite inválido por IP | IP do cliente | 5 | Cadastros com convite inexistente ou revogado. Convite válido (inclusive com e-mail repetido) devolve a tentativa. |
+
+Pontos de atenção:
+
+- **Sem enumeração de contas.** O e-mail é contado exista a conta ou não, e o bloqueio é igual nos dois casos. Entradas inválidas (400 de formato) não contam.
+- **Bloqueio temporário.** Não há bloqueio permanente: a janela começa na primeira falha e vale por `LIMITE_JANELA_MINUTOS`. Quem esqueceu a senha espera e tenta de novo. Alguém pode gastar a cota de um e-mail de propósito e atrasar o acesso daquela conta pela duração da janela; a recuperação de senha é tratada à parte (#29).
+- **Contagem em memória.** O contador vive na API e some ao reiniciá-la. Com várias instâncias, cada uma conta separado e o limite efetivo é multiplicado pelo número de instâncias. Para mais de uma instância, troque a implementação de `Limitador` (`backend/src/shared/core/limite-tentativas.ts`) por um armazenamento compartilhado, como Redis.
+- **IP do cliente e `TRUST_PROXY`.** Com `false`, vale o IP da conexão e `X-Forwarded-For` é ignorado (não dá para forjar o IP). Atrás de um proxy ou balanceador, defina `TRUST_PROXY` com o número de proxies confiáveis, por exemplo `1`. Com o valor errado, todos os clientes aparecem com o mesmo IP (bloqueio em massa) ou o IP pode ser forjado. No Compose de desenvolvimento o frontend chama a API direto, então o padrão `false` está correto.
+- **Limpar os contadores em desenvolvimento:** reinicie a API (`docker compose restart backend`).
+- Rotas autenticadas e `/health` não têm esse limite.
 
 ## Condomínios, convites e gestores
 

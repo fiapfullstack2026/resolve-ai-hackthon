@@ -2,7 +2,7 @@ import jwt from 'jsonwebtoken';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '../../shared/core/http-errors.js';
 import { hashConvite } from './convite.js';
-import { autenticar, BCRYPT_CUSTO, cadastrarSolicitante } from './identidade.service.js';
+import { autenticar, BCRYPT_CUSTO, cadastrarSolicitante, ConviteInvalidoError } from './identidade.service.js';
 
 const { hash, compare, criarUsuario, buscarCredenciaisPorEmail, buscarCondominioPorConvite } = vi.hoisted(() => ({
   hash: vi.fn(), compare: vi.fn(), criarUsuario: vi.fn(), buscarCredenciaisPorEmail: vi.fn(), buscarCondominioPorConvite: vi.fn(),
@@ -51,6 +51,7 @@ describe('cadastrarSolicitante', () => {
 
     const erro = await cadastrarSolicitante(entrada).catch((error: unknown) => error);
     expect(erro).toBeInstanceOf(HttpError);
+    expect(erro).toBeInstanceOf(ConviteInvalidoError);
     expect(erro).toMatchObject({ status: 400, codigo: 'ENTRADA_INVALIDA', mensagem: 'Confira os dados enviados.' });
     expect(hash).not.toHaveBeenCalled();
     expect(criarUsuario).not.toHaveBeenCalled();

@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { ApiError } from '../../shared/core/api';
+import { ehLimiteExcedido, formatarEspera, useEsperaDeLimite } from '../../shared/core/espera-limite';
+import { AvisoLimite } from '../../shared/ui/aviso-limite';
 import { buttonClasses, Button } from '../../shared/ui/button';
 import { Note } from '../../shared/ui/note';
 import { SegmentedTabs } from '../../shared/ui/segmented-tabs';
@@ -22,6 +24,7 @@ export function CadastroPage() {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const sucessoRef = useRef<HTMLHeadingElement>(null);
+  const { restante, iniciar: iniciarEspera } = useEsperaDeLimite();
 
   const {
     register, handleSubmit, setError, formState: { errors, isSubmitting },
@@ -36,12 +39,18 @@ export function CadastroPage() {
     if (usuario) sucessoRef.current?.focus();
   }, [usuario]);
 
+  const rotuloDoBotao = restante > 0
+    ? `Aguarde ${formatarEspera(restante)}`
+    : isSubmitting ? 'Criando conta…' : 'Criar conta';
+
   const onSubmit = handleSubmit(async ({ confirmarSenha: _confirmacao, ...dados }) => {
     setErroGeral(null);
     try {
       setUsuario(await cadastrar(dados));
     } catch (error) {
-      if (error instanceof ApiError && error.status === 409) {
+      if (ehLimiteExcedido(error)) {
+        iniciarEspera(error.retryAfter);
+      } else if (error instanceof ApiError && error.status === 409) {
         setError('email', { message: 'Já existe uma conta com este e-mail. Entre ou use outro e-mail.' }, { shouldFocus: true });
       } else if (error instanceof ApiError && error.status === 400) {
         // O formulário já passou pela validação local; o 400 da API é genérico e, aqui, quase sempre é o convite.
@@ -126,9 +135,10 @@ export function CadastroPage() {
         />
 
         {erroGeral && <Note role="alert">{erroGeral}</Note>}
+        {restante > 0 && <AvisoLimite />}
 
-        <Button type="submit" className="w-full" disabled={isSubmitting} aria-busy={isSubmitting}>
-          {isSubmitting ? 'Criando conta…' : 'Criar conta'}
+        <Button type="submit" className="w-full" disabled={isSubmitting || restante > 0} aria-busy={isSubmitting}>
+          {rotuloDoBotao}
         </Button>
       </form>
 
