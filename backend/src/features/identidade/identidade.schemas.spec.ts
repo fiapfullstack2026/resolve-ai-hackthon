@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { cadastroSchema, contaSchema, loginSchema } from './identidade.schemas.js';
+import { cadastroSchema, condominioSeedSchema, condominiosDoGestorSchema, contaSchema, loginSchema } from './identidade.schemas.js';
 
 const valido = {
   nome: 'Ana Silva',
   email: 'ana@example.com',
-  condominio: 'Residencial Aurora',
+  codigoConvite: 'Zk3q8R1vT0wYb7NfLd2xHc5P-eJm9AaU',
   bloco: 'B',
   apartamento: '204',
   senha: 'senha-segura',
@@ -13,12 +13,12 @@ const valido = {
 describe('cadastroSchema', () => {
   it('aceita um cadastro válido e normaliza nome e e-mail', () => {
     const resultado = cadastroSchema.parse({
-      ...valido, nome: '  Ana Silva ', email: ' ANA@Example.COM ', condominio: ' Residencial Aurora ', bloco: ' B ', apartamento: ' 204 ',
+      ...valido, nome: '  Ana Silva ', email: ' ANA@Example.COM ', codigoConvite: ' Zk3q8R1vT0wYb7NfLd2xHc5P-eJm9AaU ', bloco: ' B ', apartamento: ' 204 ',
     });
     expect(resultado).toEqual(valido);
   });
 
-  it.each(['nome', 'email', 'condominio', 'bloco', 'apartamento', 'senha'] as const)('rejeita cadastro sem %s', (campo) => {
+  it.each(['nome', 'email', 'codigoConvite', 'bloco', 'apartamento', 'senha'] as const)('rejeita cadastro sem %s', (campo) => {
     const { [campo]: _removido, ...entrada } = valido;
     expect(cadastroSchema.safeParse(entrada).success).toBe(false);
   });
@@ -33,10 +33,15 @@ describe('cadastroSchema', () => {
     expect(cadastroSchema.safeParse({ ...valido, [campo]: 'x'.repeat(21) }).success).toBe(false);
   });
 
-  it('exige condominio preenchido com até 100 caracteres', () => {
-    expect(cadastroSchema.safeParse({ ...valido, condominio: '   ' }).success).toBe(false);
-    expect(cadastroSchema.safeParse({ ...valido, condominio: 'x'.repeat(100) }).success).toBe(true);
-    expect(cadastroSchema.safeParse({ ...valido, condominio: 'x'.repeat(101) }).success).toBe(false);
+  it('exige codigoConvite preenchido com até 128 caracteres', () => {
+    expect(cadastroSchema.safeParse({ ...valido, codigoConvite: '   ' }).success).toBe(false);
+    expect(cadastroSchema.safeParse({ ...valido, codigoConvite: 'x'.repeat(128) }).success).toBe(true);
+    expect(cadastroSchema.safeParse({ ...valido, codigoConvite: 'x'.repeat(129) }).success).toBe(false);
+  });
+
+  it('não aceita o condomínio vindo do cliente, só o convite', () => {
+    expect(cadastroSchema.safeParse({ ...valido, condominio: 'Residencial Aurora' }).success).toBe(false);
+    expect(cadastroSchema.safeParse({ ...valido, condominioId: '66ba0148295f73a3bbc12399' }).success).toBe(false);
   });
 
   it('rejeita e-mail inválido', () => {
@@ -63,7 +68,7 @@ describe('cadastroSchema', () => {
 
 describe('contaSchema (seed do GESTOR)', () => {
   it('aceita conta sem unidade e rejeita campos de unidade', () => {
-    const { condominio: _c, bloco: _b, apartamento: _a, ...conta } = valido;
+    const { codigoConvite: _c, bloco: _b, apartamento: _a, ...conta } = valido;
     expect(contaSchema.safeParse(conta).success).toBe(true);
     expect(contaSchema.safeParse(valido).success).toBe(false);
   });
@@ -89,5 +94,32 @@ describe('loginSchema', () => {
 
   it('rejeita campos extras', () => {
     expect(loginSchema.safeParse({ ...credenciais, perfil: 'GESTOR' }).success).toBe(false);
+  });
+});
+
+describe('condominiosDoGestorSchema (seed do GESTOR)', () => {
+  it('separa por vírgula, remove espaços, vazios e repetidos', () => {
+    expect(condominiosDoGestorSchema.parse(' Aurora , Bela Vista,,Aurora ')).toEqual(['Aurora', 'Bela Vista']);
+  });
+
+  it.each([undefined, '', '  ', ' , ,'])('exige ao menos um condomínio (%j)', (entrada) => {
+    expect(condominiosDoGestorSchema.safeParse(entrada).success).toBe(false);
+  });
+
+  it('limita cada nome a 100 caracteres', () => {
+    expect(condominiosDoGestorSchema.safeParse('x'.repeat(101)).success).toBe(false);
+  });
+});
+
+describe('condominioSeedSchema (seed de condomínio)', () => {
+  it('assume que não rotaciona e aceita true e false', () => {
+    expect(condominioSeedSchema.parse({ nome: ' Aurora ' })).toEqual({ nome: 'Aurora', rotacionar: false });
+    expect(condominioSeedSchema.parse({ nome: 'Aurora', rotacionar: 'true' }).rotacionar).toBe(true);
+    expect(condominioSeedSchema.safeParse({ nome: 'Aurora', rotacionar: 'sim' }).success).toBe(false);
+  });
+
+  it('exige nome', () => {
+    expect(condominioSeedSchema.safeParse({}).success).toBe(false);
+    expect(condominioSeedSchema.safeParse({ nome: '  ' }).success).toBe(false);
   });
 });

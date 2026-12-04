@@ -11,6 +11,8 @@ import { AuthLayout } from './auth-layout';
 import { type CadastroForm, type CadastroFormValido, cadastroFormSchema } from './cadastro.schema';
 import { cadastrar, type Usuario } from './identidade.api';
 
+const CONVITE_INVALIDO = 'Código de convite inválido. Confira com a administração do seu condomínio.';
+
 const ABAS = [
   { label: 'Entrar', to: '/login' },
   { label: 'Criar conta', to: '/cadastro' },
@@ -26,7 +28,7 @@ export function CadastroPage() {
   } = useForm<CadastroForm, unknown, CadastroFormValido>({
     resolver: zodResolver(cadastroFormSchema),
     defaultValues: {
-      nome: '', email: '', condominio: '', bloco: '', apartamento: '', senha: '', confirmarSenha: '',
+      nome: '', email: '', codigoConvite: '', bloco: '', apartamento: '', senha: '', confirmarSenha: '',
     },
   });
 
@@ -42,7 +44,8 @@ export function CadastroPage() {
       if (error instanceof ApiError && error.status === 409) {
         setError('email', { message: 'Já existe uma conta com este e-mail. Entre ou use outro e-mail.' }, { shouldFocus: true });
       } else if (error instanceof ApiError && error.status === 400) {
-        setErroGeral('Confira os dados informados e tente novamente.');
+        // O formulário já passou pela validação local; o 400 da API é genérico e, aqui, quase sempre é o convite.
+        setError('codigoConvite', { message: CONVITE_INVALIDO }, { shouldFocus: true });
       } else {
         setErroGeral(error instanceof ApiError ? error.message : 'Não foi possível criar sua conta. Tente novamente.');
       }
@@ -84,10 +87,13 @@ export function CadastroPage() {
           {...register('email')}
         />
         <TextField
-          label="Condomínio"
-          autoComplete="organization"
-          error={errors.condominio?.message}
-          {...register('condominio')}
+          label="Código de convite"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          hint="Peça o código à administração do seu condomínio."
+          error={errors.codigoConvite?.message}
+          {...register('codigoConvite')}
         />
         <div className="flex gap-3.5">
           <TextField

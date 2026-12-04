@@ -5,6 +5,7 @@ import jwt from 'jsonwebtoken';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { User } from '../../src/features/identidade/user.model.js';
+import { criarCondominioDeTeste } from './condominios.js';
 import { SESSAO_TESTE } from './config-teste.js';
 import { conectarBancoDeTeste } from './mongo-test.js';
 
@@ -14,6 +15,8 @@ describe('POST /api/v1/auth/login', () => {
   let server: Server;
   let baseUrl: string;
   let encerrarBanco: (() => Promise<void>) | undefined;
+  let aurora: Awaited<ReturnType<typeof criarCondominioDeTeste>>;
+  let belaVista: Awaited<ReturnType<typeof criarCondominioDeTeste>>;
 
   const post = (caminho: string, body: unknown) => fetch(`${baseUrl}/api/v1${caminho}`, {
     method: 'POST',
@@ -25,6 +28,8 @@ describe('POST /api/v1/auth/login', () => {
   beforeAll(async () => {
     encerrarBanco = await conectarBancoDeTeste();
     await User.init();
+    aurora = await criarCondominioDeTeste('Residencial Aurora');
+    belaVista = await criarCondominioDeTeste('Bela Vista');
     server = createApp('http://localhost:5173', SESSAO_TESTE).listen(0, '127.0.0.1');
     await once(server, 'listening');
     const address = server.address();
@@ -35,7 +40,7 @@ describe('POST /api/v1/auth/login', () => {
 
     // Solicitante criado pelo fluxo real da #1.
     const cadastro = await post('/auth/cadastro', {
-      nome: 'Ana Silva', email: 'ana@example.com', condominio: 'Residencial Aurora', bloco: 'B', apartamento: '204', senha: 'senha-segura',
+      nome: 'Ana Silva', email: 'ana@example.com', codigoConvite: aurora.codigo, bloco: 'B', apartamento: '204', senha: 'senha-segura',
     });
     expect(cadastro.status).toBe(201);
 
@@ -45,6 +50,7 @@ describe('POST /api/v1/auth/login', () => {
       email: 'gestor@example.com',
       senhaHash: await bcrypt.hash('senha-do-gestor', 4),
       perfil: 'GESTOR',
+      condominios: [aurora.condominio._id, belaVista.condominio._id],
     });
   });
 
@@ -70,7 +76,7 @@ describe('POST /api/v1/auth/login', () => {
       id: expect.stringMatching(/^[0-9a-f]{24}$/),
       nome: 'Ana Silva',
       email: 'ana@example.com',
-      condominio: 'Residencial Aurora',
+      condominio: { id: aurora.id, nome: 'Residencial Aurora' },
       bloco: 'B',
       apartamento: '204',
       perfil: 'SOLICITANTE',
@@ -84,8 +90,12 @@ describe('POST /api/v1/auth/login', () => {
 
     expect(response.status).toBe(200);
     const { token, usuario } = await response.json();
-    expect(Object.keys(usuario).sort()).toEqual(['createdAt', 'email', 'id', 'nome', 'perfil', 'updatedAt']);
+    expect(Object.keys(usuario).sort()).toEqual(['condominios', 'createdAt', 'email', 'id', 'nome', 'perfil', 'updatedAt']);
     expect(usuario).toMatchObject({ email: 'gestor@example.com', perfil: 'GESTOR' });
+    expect(usuario.condominios).toEqual([
+      { id: aurora.id, nome: 'Residencial Aurora' },
+      { id: belaVista.id, nome: 'Bela Vista' },
+    ]);
     expect(jwt.verify(token, SESSAO_TESTE.jwtSecret, { algorithms: ['HS256'] }))
       .toMatchObject({ sub: usuario.id, perfil: 'GESTOR' });
   });

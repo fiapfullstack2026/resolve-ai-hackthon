@@ -1,30 +1,49 @@
 import bcrypt from 'bcrypt';
 import type { z } from 'zod';
+import { buscarCondominiosPorNomes } from './condominio.repository.js';
 import type { contaSchema } from './identidade.schemas.js';
 import { BCRYPT_CUSTO } from './identidade.service.js';
-import { buscarUsuarioPorEmail, criarGestorSeAusente } from './user.repository.js';
+import { acrescentarCondominiosAoGestor, buscarUsuarioPorEmail, criarGestorSeAusente } from './user.repository.js';
 
-export type ContaDoSeed = z.infer<typeof contaSchema>;
+export type ContaDoSeed = z.infer<typeof contaSchema> & { condominios: string[] };
 
-/**
- * - `criada`: a conta GESTOR não existia e foi criada.
- * - `preservada`: já existia uma conta GESTOR com o e-mail; nada foi alterado.
- * - `preservada-sem-perfil-gestor`: o e-mail pertence a outra conta (SOLICITANTE); nada foi alterado e ela NÃO é gestora.
- */
-export type ResultadoDoSeed = 'criada' | 'preservada' | 'preservada-sem-perfil-gestor';
-
-async function resultadoParaContaExistente(email: string): Promise<ResultadoDoSeed> {
-  const existente = await buscarUsuarioPorEmail(email);
-  return existente?.perfil === 'GESTOR' ? 'preservada' : 'preservada-sem-perfil-gestor';
+/** Algum nome de condomínio do seed não existe. Crie antes com `seed:condominio`. */
+export class CondominioInexistenteError extends Error {
+  constructor(readonly nomes: string[]) {
+    super(`Condomínio inexistente: ${nomes.join(', ')}`);
+    this.name = 'CondominioInexistenteError';
+  }
 }
 
-/** Provisiona a conta inicial de gestão. Nunca altera uma conta existente. */
-export async function provisionarGestor({ nome, email, senha }: ContaDoSeed): Promise<ResultadoDoSeed> {
+/**
+ * - `criada`: a conta GESTOR não existia e foi criada com os condomínios informados.
+ * - `vinculos-acrescentados`: a conta GESTOR já existia; só foram acrescentados condomínios novos.
+ * - `preservada`: a conta GESTOR já existia com todos esses condomínios; nada mudou.
+ * - `preservada-sem-perfil-gestor`: o e-mail pertence a outra conta (SOLICITANTE); nada mudou e ela NÃO é gestora.
+ */
+export type ResultadoDoSeed = 'criada' | 'vinculos-acrescentados' | 'preservada' | 'preservada-sem-perfil-gestor';
+
+async function vincularAContaExistente(email: string, condominios: Parameters<typeof acrescentarCondominiosAoGestor>[1]): Promise<ResultadoDoSeed> {
+  const existente = await buscarUsuarioPorEmail(email);
+  if (existente?.perfil !== 'GESTOR') return 'preservada-sem-perfil-gestor';
+  return (await acrescentarCondominiosAoGestor(email, condominios)) ? 'vinculos-acrescentados' : 'preservada';
+}
+
+/**
+ * Provisiona a conta de gestão e a vincula a 1 ou mais condomínios. Nunca altera nome, senha ou perfil de uma conta
+ * existente nem remove vínculos: com o e-mail de um gestor existente, só acrescenta os condomínios informados.
+ */
+export async function provisionarGestor({ nome, email, senha, condominios: nomes }: ContaDoSeed): Promise<ResultadoDoSeed> {
+  const encontrados = await buscarCondominiosPorNomes(nomes);
+  const faltantes = nomes.filter((nomeBuscado) => !encontrados.some((condominio) => condominio.nome === nomeBuscado));
+  if (faltantes.length > 0) throw new CondominioInexistenteError(faltantes);
+  const ids = encontrados.map((condominio) => condominio._id);
+
   // Evita o custo do bcrypt quando a conta já existe.
-  if (await buscarUsuarioPorEmail(email)) return resultadoParaContaExistente(email);
+  if (await buscarUsuarioPorEmail(email)) return vincularAContaExistente(email, ids);
 
   const senhaHash = await bcrypt.hash(senha, BCRYPT_CUSTO);
-  if (await criarGestorSeAusente({ nome, email, senhaHash })) return 'criada';
+  if (await criarGestorSeAusente({ nome, email, senhaHash, condominios: ids })) return 'criada';
   // Outra execução criou a conta entre a consulta e o upsert.
-  return resultadoParaContaExistente(email);
+  return vincularAContaExistente(email, ids);
 }

@@ -4,7 +4,7 @@ import { cadastroFormSchema } from './cadastro.schema';
 const valido = {
   nome: 'Ana Silva',
   email: 'ana@example.com',
-  condominio: 'Residencial Aurora',
+  codigoConvite: 'Zk3q8R1vT0wYb7NfLd2xHc5P-eJm9AaU',
   bloco: 'B',
   apartamento: '204',
   senha: 'senha-segura',
@@ -19,19 +19,19 @@ function mensagens(entrada: unknown) {
 describe('cadastroFormSchema', () => {
   it('aceita um cadastro válido e normaliza nome e e-mail como a API', () => {
     expect(cadastroFormSchema.parse({
-      ...valido, nome: ' Ana Silva ', email: ' ANA@Example.COM ', condominio: ' Residencial Aurora ', bloco: ' B ', apartamento: ' 204 ',
+      ...valido, nome: ' Ana Silva ', email: ' ANA@Example.COM ', codigoConvite: ' Zk3q8R1vT0wYb7NfLd2xHc5P-eJm9AaU ', bloco: ' B ', apartamento: ' 204 ',
     })).toMatchObject({
-      nome: 'Ana Silva', email: 'ana@example.com', condominio: 'Residencial Aurora', bloco: 'B', apartamento: '204',
+      nome: 'Ana Silva', email: 'ana@example.com', codigoConvite: 'Zk3q8R1vT0wYb7NfLd2xHc5P-eJm9AaU', bloco: 'B', apartamento: '204',
     });
   });
 
   it('exige todos os campos com mensagens em português', () => {
     expect(mensagens({
-      nome: ' ', email: '', condominio: ' ', bloco: ' ', apartamento: '', senha: '', confirmarSenha: '',
+      nome: ' ', email: '', codigoConvite: ' ', bloco: ' ', apartamento: '', senha: '', confirmarSenha: '',
     })).toEqual({
       nome: ['Informe seu nome.'],
       email: ['Informe seu e-mail.'],
-      condominio: ['Informe o condomínio.'],
+      codigoConvite: ['Informe o código de convite.'],
       bloco: ['Informe o bloco.'],
       apartamento: ['Informe o apartamento.'],
       senha: ['A senha deve ter pelo menos 8 caracteres.'],
@@ -39,10 +39,10 @@ describe('cadastroFormSchema', () => {
     });
   });
 
-  it('aceita condomínio com até 100 caracteres', () => {
-    expect(cadastroFormSchema.safeParse({ ...valido, condominio: 'x'.repeat(100) }).success).toBe(true);
-    expect(mensagens({ ...valido, condominio: 'x'.repeat(101) }).condominio)
-      .toEqual(['O condomínio deve ter até 100 caracteres.']);
+  it('aceita código de convite com até 128 caracteres', () => {
+    expect(cadastroFormSchema.safeParse({ ...valido, codigoConvite: 'x'.repeat(128) }).success).toBe(true);
+    expect(mensagens({ ...valido, codigoConvite: 'x'.repeat(129) }).codigoConvite)
+      .toEqual(['O código de convite é longo demais.']);
   });
 
   it('aceita bloco e apartamento digitados com até 20 caracteres', () => {

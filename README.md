@@ -7,7 +7,7 @@ Scaffolding TypeScript para o Hackathon da Pós Tech. As três slices compartilh
 ├── backend/
 │   ├── src/
 │   │   ├── features/
-│   │   │   ├── identidade/   # Cadastro, login, perfil, User, seed e teste de referência
+│   │   │   ├── identidade/   # Cadastro, login, perfil, condomínios, User, seeds e teste de referência
 │   │   │   ├── solicitante/  # Abertura, consulta, comentários e avaliação
 │   │   │   └── gestor/       # Filtros, prioridade, responsável, status e dashboard
 │   │   └── shared/
@@ -100,9 +100,29 @@ Use os schemas Zod de cada slice para validar as entradas. Na abertura, o parser
 
 Na transição de status, use o status anterior como condição da atualização e grave o novo status e o item de histórico na mesma operação MongoDB. Para `RESOLVIDA`, inclua a solução nessa atualização. Use o usuário autenticado e o horário do servidor para preencher o histórico.
 
-## Provisionar um gestor
+## Condomínios, convites e gestores
 
-O comando `seed:gestor` cria a conta inicial de gestão (perfil `GESTOR`). Ele lê estas variáveis de `.env`:
+Cada **solicitante** pertence a exatamente 1 condomínio e cada **gestor** a 1 ou mais; um condomínio pode ter vários gestores. Condomínios, convites e gestores são provisionados **só por seed** (acesso administrativo): nenhuma rota da API cria condomínio nem altera vínculos, e nenhuma rota pública lista condomínios.
+
+O solicitante entra com um **código de convite** do condomínio. O servidor resolve o condomínio pelo código; o cliente nunca informa o condomínio. Convite inválido, inexistente ou revogado retorna o mesmo `400` genérico dos demais erros de entrada.
+
+### 1. Criar o condomínio e o convite
+
+Preencha `SEED_CONDOMINIO_NOME` em `.env` e rode:
+
+```sh
+docker compose run --rm --no-deps --env-from-file .env backend npm run seed:condominio
+```
+
+A saída mostra o **código de convite uma única vez**; guarde-o e entregue-o aos moradores. O banco guarda só o hash (SHA-256). O código tem 32 caracteres aleatórios (192 bits).
+
+- Rodar de novo com o mesmo nome **preserva** o condomínio e não mostra o convite.
+- Para trocar o convite (o anterior deixa de valer na hora), defina `SEED_CONDOMINIO_ROTACIONAR=true` e rode o comando outra vez.
+- Cada condomínio tem um nome único (comparação exata, sem diferenciar espaços nas pontas).
+
+### 2. Criar o gestor e vinculá-lo a condomínios
+
+Preencha as variáveis de `.env` e rode:
 
 | Variável | Regra |
 | --- | --- |
@@ -110,23 +130,40 @@ O comando `seed:gestor` cria a conta inicial de gestão (perfil `GESTOR`). Ele l
 | `SEED_GESTOR_NOME` | Nome do gestor, não vazio. |
 | `SEED_GESTOR_EMAIL` | E-mail válido. É normalizado (minúsculas, sem espaços nas pontas). |
 | `SEED_GESTOR_SENHA` | De 8 caracteres a 72 bytes. Grava só o hash bcrypt (custo 12). |
-
-Com o MongoDB em execução, rode na raiz:
+| `SEED_GESTOR_CONDOMINIOS` | Nomes de condomínios **já criados**, separados por vírgula (ao menos um). Ex.: `Aurora, Bela Vista`. |
 
 ```sh
 docker compose run --rm --no-deps --env-from-file .env backend npm run seed:gestor
 ```
 
-Sem Docker, exporte as variáveis e rode `npm run seed:gestor` na raiz.
+Sem Docker, exporte as variáveis e rode `npm run seed:condominio` e `npm run seed:gestor` na raiz.
 
-O seed é idempotente: rodar de novo com o mesmo e-mail não altera nome, senha nem perfil da conta existente e não cria duplicata. A saída informa o resultado:
+O seed nunca altera nome, senha ou perfil de uma conta existente nem remove vínculos. Com o e-mail de um gestor que já existe, ele apenas **acrescenta** os condomínios informados. Para ter vários gestores num condomínio, rode o comando com e-mails diferentes. A saída informa o resultado:
 
 - `Conta GESTOR criada.` (código de saída 0);
-- `Já existe uma conta GESTOR para esse e-mail. Conta preservada.` (0);
+- `Já existe uma conta GESTOR para esse e-mail. Conta preservada; condomínios acrescentados.` (0);
+- `Já existe uma conta GESTOR para esse e-mail. Conta preservada.` (0): nada mudou;
 - `Esse e-mail já pertence a uma conta que não é GESTOR...` (1): uma conta de solicitante com o mesmo e-mail **não** é promovida; use outro e-mail;
+- `Condomínio não encontrado: ...` (1): crie antes com `seed:condominio`;
 - `Confira MONGODB_URI e as variáveis SEED_GESTOR_*...` (1): alguma variável está ausente ou inválida.
 
 A senha nunca é impressa. Para trocar a senha do gestor, altere a conta diretamente no banco; o seed não sobrescreve contas.
+
+### Autorização por condomínio nas rotas
+
+Autentique com `autenticado` e filtre toda consulta de ocorrência pelos condomínios do usuário da sessão, nunca por parâmetro do cliente:
+
+```ts
+import { condominiosPermitidos } from '../../shared/core/auth.js';
+
+Ocorrencia.find({ condominioId: { $in: condominiosPermitidos(request.usuario!) } });
+```
+
+`condominiosPermitidos` devolve o condomínio do solicitante ou os vinculados ao gestor. Sem vínculo, devolve lista vazia (a consulta não encontra nada). Ao gravar uma ocorrência, use o condomínio do solicitante a partir da sessão. Fora do vínculo, responda `404` onde o OpenAPI prevê, para não revelar a existência do recurso.
+
+### Contas anteriores a esta mudança
+
+Antes, o solicitante guardava o condomínio como texto livre. Contas criadas assim ficam **sem vínculo** e não enxergarão nenhum dado de condomínio. No ambiente de desenvolvimento, recrie o banco (`docker compose down -v`) e cadastre de novo com um convite. Em dados reais, seria preciso uma migração que associe cada conta ao condomínio correto.
 
 ## Verificação
 

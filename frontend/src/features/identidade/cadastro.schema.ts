@@ -10,9 +10,9 @@ export const cadastroFormSchema = z.object({
   nome: z.string().trim().min(1, 'Informe seu nome.'),
   email: z.string().trim().toLowerCase().min(1, 'Informe seu e-mail.')
     .pipe(z.string().email('Informe um e-mail válido.')),
-  condominio: z.string().trim()
-    .min(1, 'Informe o condomínio.')
-    .max(100, 'O condomínio deve ter até 100 caracteres.'),
+  codigoConvite: z.string().trim()
+    .min(1, 'Informe o código de convite.')
+    .max(128, 'O código de convite é longo demais.'),
   bloco: unidade('Informe o bloco.', 'O bloco'),
   apartamento: unidade('Informe o apartamento.', 'O apartamento'),
   senha: z.string()

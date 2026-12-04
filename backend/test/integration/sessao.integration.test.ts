@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { emitirToken } from '../../src/features/identidade/token.js';
 import { User } from '../../src/features/identidade/user.model.js';
+import { criarCondominioDeTeste } from './condominios.js';
 import { SESSAO_TESTE } from './config-teste.js';
 import { conectarBancoDeTeste } from './mongo-test.js';
 
@@ -17,6 +18,8 @@ describe('sessão: GET /auth/me e rotas protegidas', () => {
   let server: Server;
   let baseUrl: string;
   let encerrarBanco: (() => Promise<void>) | undefined;
+  let aurora: Awaited<ReturnType<typeof criarCondominioDeTeste>>;
+  let belaVista: Awaited<ReturnType<typeof criarCondominioDeTeste>>;
   let tokenSolicitante: string;
   let tokenGestor: string;
 
@@ -32,6 +35,8 @@ describe('sessão: GET /auth/me e rotas protegidas', () => {
   beforeAll(async () => {
     encerrarBanco = await conectarBancoDeTeste();
     await User.init();
+    aurora = await criarCondominioDeTeste('Residencial Aurora');
+    belaVista = await criarCondominioDeTeste('Bela Vista');
     server = createApp('http://localhost:5173', SESSAO_TESTE).listen(0, '127.0.0.1');
     await once(server, 'listening');
     const address = server.address();
@@ -39,9 +44,9 @@ describe('sessão: GET /auth/me e rotas protegidas', () => {
     baseUrl = `http://127.0.0.1:${address.port}`;
 
     await post('/auth/cadastro', {
-      nome: 'Ana Silva', email: 'ana@example.com', condominio: 'Residencial Aurora', bloco: 'B', apartamento: '204', senha: 'senha-segura',
+      nome: 'Ana Silva', email: 'ana@example.com', codigoConvite: aurora.codigo, bloco: 'B', apartamento: '204', senha: 'senha-segura',
     });
-    await User.create({ nome: 'Gabriel Gestor', email: 'gestor@example.com', senhaHash: await bcrypt.hash('senha-do-gestor', 4), perfil: 'GESTOR' });
+    await User.create({ nome: 'Gabriel Gestor', email: 'gestor@example.com', senhaHash: await bcrypt.hash('senha-do-gestor', 4), perfil: 'GESTOR', condominios: [aurora.condominio._id, belaVista.condominio._id] });
 
     // Tokens emitidos pelo login real (#2).
     const entrar = async (email: string, senha: string) => ((await (await post('/auth/login', { email, senha })).json()) as { token: string }).token;
@@ -66,7 +71,7 @@ describe('sessão: GET /auth/me e rotas protegidas', () => {
       const usuario = await response.json();
       expect(Object.keys(usuario).sort())
         .toEqual(['apartamento', 'bloco', 'condominio', 'createdAt', 'email', 'id', 'nome', 'perfil', 'updatedAt']);
-      expect(usuario).toMatchObject({ nome: 'Ana Silva', email: 'ana@example.com', perfil: 'SOLICITANTE', condominio: 'Residencial Aurora' });
+      expect(usuario).toMatchObject({ nome: 'Ana Silva', email: 'ana@example.com', perfil: 'SOLICITANTE', condominio: { id: aurora.id, nome: 'Residencial Aurora' } });
       expect(JSON.stringify(usuario)).not.toMatch(/senha/i);
     });
 
@@ -75,8 +80,9 @@ describe('sessão: GET /auth/me e rotas protegidas', () => {
 
       expect(response.status).toBe(200);
       const usuario = await response.json();
-      expect(Object.keys(usuario).sort()).toEqual(['createdAt', 'email', 'id', 'nome', 'perfil', 'updatedAt']);
+      expect(Object.keys(usuario).sort()).toEqual(['condominios', 'createdAt', 'email', 'id', 'nome', 'perfil', 'updatedAt']);
       expect(usuario).toMatchObject({ email: 'gestor@example.com', perfil: 'GESTOR' });
+      expect(usuario.condominios.map((c: { nome: string }) => c.nome)).toEqual(['Residencial Aurora', 'Bela Vista']);
     });
 
     it('retorna 401 sem token', async () => {
