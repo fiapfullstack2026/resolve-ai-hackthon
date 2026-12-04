@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { decidirAcesso, extrairBearer } from './auth.js';
+import { Types } from 'mongoose';
+import { condominiosPermitidos, decidirAcesso, extrairBearer } from './auth.js';
 
 describe('extrairBearer', () => {
   it('lê o token do esquema Bearer, sem diferenciar maiúsculas', () => {
@@ -25,5 +26,29 @@ describe('decidirAcesso', () => {
 
   it('responde 401 NAO_AUTENTICADO sem usuário autenticado', () => {
     expect(decidirAcesso(undefined, ['GESTOR'])).toMatchObject({ status: 401, codigo: 'NAO_AUTENTICADO' });
+  });
+});
+
+describe('condominiosPermitidos', () => {
+  const a = new Types.ObjectId();
+  const b = new Types.ObjectId();
+
+  it('solicitante: só o próprio condomínio, populado ou não', () => {
+    expect(condominiosPermitidos({ perfil: 'SOLICITANTE', condominioId: a })).toEqual([a]);
+    expect(condominiosPermitidos({ perfil: 'SOLICITANTE', condominioId: { _id: a, nome: 'Aurora' } as never })).toEqual([a]);
+  });
+
+  it('gestor: todos os condomínios vinculados', () => {
+    expect(condominiosPermitidos({ perfil: 'GESTOR', condominios: [a, b] })).toEqual([a, b]);
+  });
+
+  it('sem vínculo, a lista é vazia (a consulta não encontra nada)', () => {
+    expect(condominiosPermitidos({ perfil: 'SOLICITANTE' })).toEqual([]);
+    expect(condominiosPermitidos({ perfil: 'GESTOR' })).toEqual([]);
+  });
+
+  it('ignora vínculos do outro perfil', () => {
+    expect(condominiosPermitidos({ perfil: 'SOLICITANTE', condominios: [b] })).toEqual([]);
+    expect(condominiosPermitidos({ perfil: 'GESTOR', condominioId: a })).toEqual([]);
   });
 });

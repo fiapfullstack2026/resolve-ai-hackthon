@@ -11,6 +11,7 @@
     "test:integration": "npm run test:integration --workspace backend",
     "test:watch": "npm run test:watch --workspace backend",
     "test:coverage": "npm run test:coverage --workspace backend",
+    "seed:condominio": "npm run seed:condominio --workspace backend",
     "seed:gestor": "npm run seed:gestor --workspace backend"
   }
 }

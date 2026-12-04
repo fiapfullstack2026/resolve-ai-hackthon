@@ -1,5 +1,5 @@
 import type { Request, RequestHandler } from 'express';
-import type { HydratedDocument } from 'mongoose';
+import { type HydratedDocument, Types } from 'mongoose';
 import { type ConfigSessao, verificarToken } from '../../features/identidade/token.js';
 import type { IUser, Perfil } from '../../features/identidade/user.model.js';
 import { buscarUsuarioPorId } from '../../features/identidade/user.repository.js';
@@ -54,3 +54,14 @@ export function criarAcesso(config: ConfigSessao) {
 }
 
 export type Acesso = ReturnType<typeof criarAcesso>;
+
+/**
+ * Condomínios que o usuário da sessão pode acessar: o próprio (SOLICITANTE) ou os vinculados (GESTOR).
+ * Use como filtro de toda consulta de ocorrência, por exemplo `{ condominioId: { $in: condominiosPermitidos(request.usuario) } }`.
+ * O condomínio nunca vem do cliente (corpo, query ou URL). Sem vínculo, retorna lista vazia e a consulta não encontra nada.
+ */
+export function condominiosPermitidos(usuario: Pick<UsuarioDaSessao, 'perfil' | 'condominioId' | 'condominios'>): Types.ObjectId[] {
+  const vinculos = usuario.perfil === 'GESTOR' ? usuario.condominios ?? [] : usuario.condominioId ? [usuario.condominioId] : [];
+  // O vínculo pode vir populado ({ _id, nome }) ou só como id.
+  return vinculos.map((vinculo) => new Types.ObjectId(String((vinculo as { _id?: unknown })._id ?? vinculo)));
+}

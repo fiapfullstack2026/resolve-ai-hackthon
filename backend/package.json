@@ -12,6 +12,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "seed:condominio": "tsx src/features/identidade/seed-condominio.ts",
     "seed:gestor": "tsx src/features/identidade/seed-gestor.ts"
   },
   "dependencies": {

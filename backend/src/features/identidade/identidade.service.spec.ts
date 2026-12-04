@@ -1,23 +1,27 @@
 import jwt from 'jsonwebtoken';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '../../shared/core/http-errors.js';
+import { hashConvite } from './convite.js';
 import { autenticar, BCRYPT_CUSTO, cadastrarSolicitante } from './identidade.service.js';
 
-const { hash, compare, criarUsuario, buscarCredenciaisPorEmail } = vi.hoisted(() => ({
-  hash: vi.fn(), compare: vi.fn(), criarUsuario: vi.fn(), buscarCredenciaisPorEmail: vi.fn(),
+const { hash, compare, criarUsuario, buscarCredenciaisPorEmail, buscarCondominioPorConvite } = vi.hoisted(() => ({
+  hash: vi.fn(), compare: vi.fn(), criarUsuario: vi.fn(), buscarCredenciaisPorEmail: vi.fn(), buscarCondominioPorConvite: vi.fn(),
 }));
 
 vi.mock('bcrypt', () => ({ default: { hash, compare } }));
 vi.mock('./user.repository.js', () => ({ criarUsuario, buscarCredenciaisPorEmail }));
+vi.mock('./condominio.repository.js', () => ({ buscarCondominioPorConvite }));
 
 const entrada = {
-  nome: 'Ana Silva', email: 'ana@example.com', condominio: 'Residencial Aurora', bloco: 'B', apartamento: '204', senha: 'senha-segura',
+  nome: 'Ana Silva', email: 'ana@example.com', codigoConvite: 'convite-valido', bloco: 'B', apartamento: '204', senha: 'senha-segura',
 };
+const condominio = { _id: 'id-do-condominio', nome: 'Residencial Aurora' };
 
 describe('cadastrarSolicitante', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     hash.mockResolvedValue('hash-gerado');
+    buscarCondominioPorConvite.mockResolvedValue(condominio);
   });
 
   it('grava o hash da senha e cria sempre uma conta SOLICITANTE', async () => {
@@ -27,10 +31,29 @@ describe('cadastrarSolicitante', () => {
     await expect(cadastrarSolicitante(entrada)).resolves.toBe(usuario);
     expect(hash).toHaveBeenCalledWith('senha-segura', BCRYPT_CUSTO);
     expect(criarUsuario).toHaveBeenCalledWith({
-      nome: 'Ana Silva', email: 'ana@example.com', condominio: 'Residencial Aurora', bloco: 'B', apartamento: '204',
+      nome: 'Ana Silva', email: 'ana@example.com', condominioId: 'id-do-condominio', bloco: 'B', apartamento: '204',
       senhaHash: 'hash-gerado', perfil: 'SOLICITANTE',
     });
     expect(JSON.stringify(criarUsuario.mock.calls)).not.toContain('senha-segura');
+  });
+
+  it('vincula o solicitante ao condomínio do convite, consultado pelo hash e não pelo código', async () => {
+    criarUsuario.mockResolvedValue({ id: '1' });
+
+    await cadastrarSolicitante(entrada);
+
+    expect(buscarCondominioPorConvite).toHaveBeenCalledWith(hashConvite('convite-valido'));
+    expect(JSON.stringify(buscarCondominioPorConvite.mock.calls)).not.toContain('convite-valido');
+  });
+
+  it('rejeita convite desconhecido ou rotacionado com 400 genérico, sem calcular o bcrypt nem gravar', async () => {
+    buscarCondominioPorConvite.mockResolvedValue(null);
+
+    const erro = await cadastrarSolicitante(entrada).catch((error: unknown) => error);
+    expect(erro).toBeInstanceOf(HttpError);
+    expect(erro).toMatchObject({ status: 400, codigo: 'ENTRADA_INVALIDA', mensagem: 'Confira os dados enviados.' });
+    expect(hash).not.toHaveBeenCalled();
+    expect(criarUsuario).not.toHaveBeenCalled();
   });
 
   it('converte e-mail duplicado em conflito 409', async () => {

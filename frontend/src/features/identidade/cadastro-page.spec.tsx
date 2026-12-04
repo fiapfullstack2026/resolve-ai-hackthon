@@ -17,7 +17,7 @@ async function preencher(user: ReturnType<typeof userEvent.setup>, dados: Partia
   const valores = {
     nome: 'Marina Souza',
     email: 'marina@example.com',
-    condominio: 'Residencial Aurora',
+    codigoConvite: 'Zk3q8R1vT0wYb7NfLd2xHc5P-eJm9AaU',
     bloco: 'B',
     apartamento: '204',
     senha: 'senha-segura',
@@ -26,7 +26,7 @@ async function preencher(user: ReturnType<typeof userEvent.setup>, dados: Partia
   };
   await user.type(screen.getByLabelText('Nome completo'), valores.nome);
   await user.type(screen.getByLabelText('E-mail'), valores.email);
-  await user.type(screen.getByLabelText('Condomínio'), valores.condominio);
+  await user.type(screen.getByLabelText('Código de convite'), valores.codigoConvite);
   await user.type(screen.getByLabelText('Bloco'), valores.bloco);
   await user.type(screen.getByLabelText('Apartamento'), valores.apartamento);
   await user.type(screen.getByLabelText('Senha'), valores.senha);
@@ -47,7 +47,8 @@ describe('CadastroPage', () => {
     expect(screen.getByRole('heading', { name: 'Criar sua conta' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Criar conta' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByLabelText('Senha')).toHaveAccessibleDescription('Mínimo de 8 caracteres');
-    expect(screen.getByRole('textbox', { name: 'Condomínio' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Código de convite' })).toHaveAccessibleDescription('Peça o código à administração do seu condomínio.');
+    expect(screen.queryByLabelText('Condomínio')).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Bloco' })).toBeInTheDocument();
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   });
@@ -62,7 +63,7 @@ describe('CadastroPage', () => {
     expect(nome).toHaveAccessibleDescription('Informe seu nome.');
     expect(nome).toHaveFocus();
     expect(screen.getByLabelText('E-mail')).toHaveAccessibleDescription('Informe seu e-mail.');
-    expect(screen.getByLabelText('Condomínio')).toHaveAccessibleDescription('Informe o condomínio.');
+    expect(screen.getByLabelText('Código de convite')).toHaveAccessibleDescription('Informe o código de convite.');
     expect(screen.getByLabelText('Bloco')).toHaveAccessibleDescription('Informe o bloco.');
     expect(screen.getByLabelText('Apartamento')).toHaveAccessibleDescription('Informe o apartamento.');
     expect(screen.getByLabelText('Senha')).toHaveAccessibleDescription('A senha deve ter pelo menos 8 caracteres.');
@@ -87,12 +88,12 @@ describe('CadastroPage', () => {
       perfil: 'SOLICITANTE', createdAt: '2026-12-02T00:00:00.000Z', updatedAt: '2026-12-02T00:00:00.000Z',
     });
     const user = renderizar();
-    await preencher(user, { email: ' Marina@Example.com ', condominio: ' Residencial Aurora ', bloco: ' Torre Norte ' });
+    await preencher(user, { email: ' Marina@Example.com ', codigoConvite: ' Zk3q8R1vT0wYb7NfLd2xHc5P-eJm9AaU ', bloco: ' Torre Norte ' });
 
     await enviar(user);
 
     expect(cadastrar).toHaveBeenCalledWith({
-      nome: 'Marina Souza', email: 'marina@example.com', condominio: 'Residencial Aurora', bloco: 'Torre Norte',
+      nome: 'Marina Souza', email: 'marina@example.com', codigoConvite: 'Zk3q8R1vT0wYb7NfLd2xHc5P-eJm9AaU', bloco: 'Torre Norte',
       apartamento: '204', senha: 'senha-segura',
     });
     const titulo = await screen.findByRole('heading', { name: 'Conta criada!' });
@@ -115,7 +116,6 @@ describe('CadastroPage', () => {
   });
 
   it.each([
-    [new ApiError(400, 'ENTRADA_INVALIDA', 'Confira os dados enviados.'), 'Confira os dados informados e tente novamente.'],
     [new ApiError(0, 'SEM_CONEXAO', 'Não foi possível falar com o servidor. Tente novamente.'), 'Não foi possível falar com o servidor. Tente novamente.'],
     [new Error('inesperado'), 'Não foi possível criar sua conta. Tente novamente.'],
   ])('mostra um alerta geral para %s', async (erro, mensagem) => {
@@ -127,6 +127,20 @@ describe('CadastroPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(mensagem);
     expect(screen.getByRole('heading', { name: 'Criar sua conta' })).toBeInTheDocument();
+  });
+
+  it('mostra o erro do convite no campo, com foco, quando a API responde 400', async () => {
+    cadastrar.mockRejectedValue(new ApiError(400, 'ENTRADA_INVALIDA', 'Confira os dados enviados.'));
+    const user = renderizar();
+    await preencher(user);
+
+    await enviar(user);
+
+    const convite = screen.getByLabelText('Código de convite');
+    expect(await screen.findByText('Código de convite inválido. Confira com a administração do seu condomínio.')).toBeInTheDocument();
+    expect(convite).toHaveAttribute('aria-invalid', 'true');
+    expect(convite).toHaveFocus();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('desabilita o botão enquanto o cadastro é enviado', async () => {

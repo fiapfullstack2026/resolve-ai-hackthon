@@ -1,12 +1,18 @@
 import { apiGet, apiPost } from '../../shared/core/api';
 
+/** Schema `CondominioResumo` do OpenAPI. */
+export type CondominioResumo = { id: string; nome: string };
+
 /** Schema `Usuario` do OpenAPI. */
 export type Usuario = {
   id: string;
   nome: string;
   email: string;
-  /** Presentes em contas SOLICITANTE. */
-  condominio?: string;
+  /** Condomínio do SOLICITANTE (1:1). */
+  condominio?: CondominioResumo;
+  /** Condomínios do GESTOR (1:n). */
+  condominios?: CondominioResumo[];
+  /** Unidade do SOLICITANTE. */
   bloco?: string;
   apartamento?: string;
   perfil: 'SOLICITANTE' | 'GESTOR';
@@ -15,7 +21,7 @@ export type Usuario = {
 };
 
 /** Schema `Cadastro` do OpenAPI. */
-export type Cadastro = { nome: string; email: string; condominio: string; bloco: string; apartamento: string; senha: string };
+export type Cadastro = { nome: string; email: string; codigoConvite: string; bloco: string; apartamento: string; senha: string };
 
 export function cadastrar(dados: Cadastro) {
   return apiPost<Usuario>('/auth/cadastro', dados);

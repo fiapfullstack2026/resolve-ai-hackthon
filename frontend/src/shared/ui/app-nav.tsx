@@ -2,7 +2,9 @@ import { Link } from 'react-router-dom';
 
 type AppNavProps = {
   /** Usuário autenticado: mostra "Nome · Perfil" e a ação Sair. Sem ele, é a variante pública. */
-  usuario?: { nome: string; perfil: 'SOLICITANTE' | 'GESTOR'; condominio?: string };
+  usuario?: { nome: string; perfil: 'SOLICITANTE' | 'GESTOR' };
+  /** Nome do condomínio, ou "N condomínios" para o gestor com mais de um. */
+  condominio?: string;
   onSair?: () => void;
 };
 
@@ -12,12 +14,12 @@ const ROTULO_PERFIL = { SOLICITANTE: 'Solicitante', GESTOR: 'Gestor' } as const;
  * AppNav do Figma. Variante pública (user=publico) ou autenticada (user=solicitante|gestor).
  * O botão Sair não existe no Figma e vai para revisão no PR. Os itens de navegação por perfil entram com as telas de cada área.
  */
-export function AppNav({ usuario, onSair }: AppNavProps) {
+export function AppNav({ usuario, condominio, onSair }: AppNavProps) {
   return (
     <header className="flex h-[70px] w-full items-center gap-2 rounded-[40px] bg-ink pl-7 pr-3.5">
       <Link to="/" className="min-w-0 flex-1 truncate text-[21px] font-extrabold leading-normal text-white">
         Resolve <span className="text-brand-accent">Aí</span>
-        {usuario?.condominio && <span className="font-medium"> · {usuario.condominio}</span>}
+        {usuario && condominio && <span className="font-medium"> · {condominio}</span>}
       </Link>
       {usuario && (
         <>
