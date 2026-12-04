@@ -6,7 +6,7 @@ import { createApp } from '../../src/app.js';
 import { provisionarCondominio } from '../../src/features/identidade/provisionar-condominio.js';
 import { User } from '../../src/features/identidade/user.model.js';
 import { criarCondominioDeTeste } from './condominios.js';
-import { SESSAO_TESTE } from './config-teste.js';
+import { LIMITES_TESTE, SESSAO_TESTE } from './config-teste.js';
 import { conectarBancoDeTeste } from './mongo-test.js';
 
 describe('POST /api/v1/auth/cadastro', () => {
@@ -27,7 +27,7 @@ describe('POST /api/v1/auth/cadastro', () => {
     await User.init();
     aurora = await criarCondominioDeTeste('Residencial Aurora');
     belaVista = await criarCondominioDeTeste('Bela Vista');
-    server = createApp('http://localhost:5173', SESSAO_TESTE).listen(0, '127.0.0.1');
+    server = createApp('http://localhost:5173', SESSAO_TESTE, LIMITES_TESTE).listen(0, '127.0.0.1');
     await once(server, 'listening');
     const address = server.address();
     if (!address || typeof address === 'string') {

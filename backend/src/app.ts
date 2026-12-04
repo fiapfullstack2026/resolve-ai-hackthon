@@ -4,18 +4,26 @@ import mongoose from 'mongoose';
 import swaggerUi from 'swagger-ui-express';
 import { criarGestorRouter } from './features/gestor/gestor.routes.js';
 import { criarIdentidadeRouter } from './features/identidade/identidade.routes.js';
+import { type ConfigLimites, criarLimitadoresIdentidade } from './features/identidade/limites.js';
 import type { ConfigSessao } from './features/identidade/token.js';
 import { criarSolicitanteRouter } from './features/solicitante/solicitante.routes.js';
 import { criarAcesso } from './shared/core/auth.js';
 import { tratarErros } from './shared/core/http-errors.js';
 import openApi from './shared/core/openapi.json' with { type: 'json' };
 
-export function createApp(corsOrigin: string | string[], sessao: ConfigSessao) {
+export interface OpcoesApp {
+  /** Passado a `app.set('trust proxy', ...)`: `false` ou o número de proxies confiáveis. Veja `TRUST_PROXY`. */
+  trustProxy?: boolean | number;
+}
+
+export function createApp(corsOrigin: string | string[], sessao: ConfigSessao, limites: ConfigLimites, { trustProxy = false }: OpcoesApp = {}) {
   const app = express();
   const acesso = criarAcesso(sessao);
 
   app.disable('x-powered-by');
-  app.use(cors({ origin: corsOrigin }));
+  app.set('trust proxy', trustProxy);
+  // Retry-After precisa estar exposto para o frontend (outra origem) mostrar o tempo de espera do 429.
+  app.use(cors({ origin: corsOrigin, exposedHeaders: ['Retry-After'] }));
   app.use(express.json());
 
   app.get('/health', (_request, response) => {
@@ -27,7 +35,7 @@ export function createApp(corsOrigin: string | string[], sessao: ConfigSessao) {
     response.json(openApi);
   });
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApi));
-  app.use('/api/v1', criarIdentidadeRouter(sessao, acesso), criarSolicitanteRouter(acesso), criarGestorRouter(acesso));
+  app.use('/api/v1', criarIdentidadeRouter(sessao, acesso, criarLimitadoresIdentidade(limites)), criarSolicitanteRouter(acesso), criarGestorRouter(acesso));
 
   app.use((_request, response) => {
     response.status(404).json({ codigo: 'NAO_ENCONTRADO', mensagem: 'Rota não encontrada.' });

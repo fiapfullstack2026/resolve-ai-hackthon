@@ -1,12 +1,17 @@
 import mongoose from 'mongoose';
 import { createApp } from './app.js';
-import { loadEnv } from './shared/core/env.js';
+import { limitesDoEnv, loadEnv } from './shared/core/env.js';
 
 async function start() {
   const env = loadEnv();
   await mongoose.connect(env.MONGODB_URI);
 
-  const app = createApp(env.CORS_ORIGIN, { jwtSecret: env.JWT_SECRET, jwtExpiresIn: env.JWT_EXPIRES_IN });
+  const app = createApp(
+    env.CORS_ORIGIN,
+    { jwtSecret: env.JWT_SECRET, jwtExpiresIn: env.JWT_EXPIRES_IN },
+    limitesDoEnv(env),
+    { trustProxy: env.TRUST_PROXY },
+  );
   const server = app.listen(env.PORT, '0.0.0.0', () => {
     console.log(`API Resolve Aí na porta ${env.PORT}.`);
   });

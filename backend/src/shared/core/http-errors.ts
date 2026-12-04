@@ -5,6 +5,8 @@ export class HttpError extends Error {
     readonly status: number,
     readonly codigo: string,
     readonly mensagem: string,
+    /** Segundos até a próxima tentativa; vira o cabeçalho `Retry-After`. */
+    readonly retryAfter?: number,
   ) {
     super(mensagem);
     this.name = 'HttpError';
@@ -12,6 +14,7 @@ export class HttpError extends Error {
 }
 
 export function enviarErro(response: Response, erro: HttpError) {
+  if (erro.retryAfter !== undefined) response.set('Retry-After', String(erro.retryAfter));
   response.status(erro.status).json({ codigo: erro.codigo, mensagem: erro.mensagem });
 }
 
