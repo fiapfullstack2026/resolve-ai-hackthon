@@ -24,6 +24,15 @@ export function extrairBearer(cabecalho: string | undefined) {
 }
 
 /**
+ * Um token emitido antes da última troca de senha não vale mais. O `iat` tem precisão de segundos, então a troca é
+ * truncada para segundos: um login feito logo após a troca (mesmo segundo) continua válido.
+ */
+export function sessaoRevogadaPelaTrocaDeSenha(emitidoEm: number | undefined, senhaAlteradaEm: Date | undefined) {
+  if (!senhaAlteradaEm) return false;
+  return emitidoEm === undefined || emitidoEm < Math.floor(senhaAlteradaEm.getTime() / 1000);
+}
+
+/**
  * Decisão de autorização: `null` libera; `401` sem usuário autenticado; `403` com perfil fora da lista.
  * Separada do Express para ser testada sem HTTP.
  */
@@ -38,7 +47,7 @@ export function criarAcesso(config: ConfigSessao) {
     const token = extrairBearer(request.header('authorization'));
     const claims = token ? verificarToken(token, config) : null;
     const usuario = claims ? await buscarUsuarioPorId(claims.id) : null;
-    if (!usuario) throw naoAutenticado();
+    if (!usuario || sessaoRevogadaPelaTrocaDeSenha(claims?.emitidoEm, usuario.senhaAlteradaEm)) throw naoAutenticado();
     request.usuario = usuario;
     next();
   };

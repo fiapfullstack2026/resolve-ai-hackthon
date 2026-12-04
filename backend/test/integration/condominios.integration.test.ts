@@ -7,7 +7,7 @@ import { provisionarGestor } from '../../src/features/identidade/provisionar-ges
 import { User } from '../../src/features/identidade/user.model.js';
 import { buscarUsuarioPorId } from '../../src/features/identidade/user.repository.js';
 import { condominiosPermitidos } from '../../src/shared/core/auth.js';
-import { LIMITES_TESTE, SESSAO_TESTE } from './config-teste.js';
+import { LIMITES_TESTE, RECUPERACAO_TESTE, SESSAO_TESTE } from './config-teste.js';
 import { criarCondominioDeTeste } from './condominios.js';
 import { conectarBancoDeTeste } from './mongo-test.js';
 
@@ -39,7 +39,7 @@ describe('vínculo com condomínios e isolamento', () => {
   beforeAll(async () => {
     encerrarBanco = await conectarBancoDeTeste();
     await User.init();
-    server = createApp('http://localhost:5173', SESSAO_TESTE, LIMITES_TESTE).listen(0, '127.0.0.1');
+    server = createApp('http://localhost:5173', SESSAO_TESTE, LIMITES_TESTE, RECUPERACAO_TESTE).listen(0, '127.0.0.1');
     await once(server, 'listening');
     const address = server.address();
     if (!address || typeof address === 'string') throw new Error('Não foi possível determinar a porta da API de teste.');

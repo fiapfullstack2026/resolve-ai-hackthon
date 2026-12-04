@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '../../shared/core/api';
 import { ehLimiteExcedido, formatarEspera, useEsperaDeLimite } from '../../shared/core/espera-limite';
 import { AvisoLimite } from '../../shared/ui/aviso-limite';
@@ -24,6 +24,7 @@ const CREDENCIAIS_INVALIDAS = 'E-mail ou senha incorretos.';
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const senhaRedefinida = (useLocation().state as { senhaRedefinida?: boolean } | null)?.senhaRedefinida === true;
   const { iniciar } = useSessao();
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const { restante, iniciar: iniciarEspera } = useEsperaDeLimite();
@@ -61,6 +62,8 @@ export function LoginPage() {
       <h1 className="text-[30px] font-extrabold leading-normal">Entrar na plataforma</h1>
       <SegmentedTabs label="Acesso" tabs={ABAS} />
 
+      {senhaRedefinida && <Note role="status">Senha redefinida. Entre com a sua nova senha.</Note>}
+
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5" aria-label="Entrar">
         <TextField
           label="E-mail"
@@ -70,13 +73,18 @@ export function LoginPage() {
           error={errors.email?.message}
           {...register('email')}
         />
-        <TextField
-          label="Senha"
-          type="password"
-          autoComplete="current-password"
-          error={errors.senha?.message}
-          {...register('senha')}
-        />
+        <div className="flex flex-col gap-2">
+          <TextField
+            label="Senha"
+            type="password"
+            autoComplete="current-password"
+            error={errors.senha?.message}
+            {...register('senha')}
+          />
+          <Link to="/esqueci-senha" className="self-end text-[15px] font-bold text-brand underline-offset-4 hover:underline">
+            Esqueci minha senha
+          </Link>
+        </div>
 
         {erroGeral && <Note role="alert">{erroGeral}</Note>}
         {restante > 0 && <AvisoLimite />}

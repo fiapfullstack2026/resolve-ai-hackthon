@@ -41,3 +41,13 @@ export function entrar(credenciais: Login) {
 export function consultarSessao(token: string) {
   return apiGet<Usuario>('/auth/me', token);
 }
+
+/** `POST /auth/esqueci-senha`: responde 202 sem corpo, exista a conta ou não. */
+export function pedirRedefinicaoDeSenha(email: string) {
+  return apiPost<null>('/auth/esqueci-senha', { email });
+}
+
+/** `POST /auth/redefinir-senha`: troca a senha com o token do link do e-mail. Responde 204 sem corpo. */
+export function redefinirSenha(dados: { token: string; senha: string }) {
+  return apiPost<null>('/auth/redefinir-senha', dados);
+}

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { createApp } from './app.js';
+import { criarEnviadorSmtp } from './shared/core/email.js';
 import { limitesDoEnv, loadEnv } from './shared/core/env.js';
 
 async function start() {
@@ -10,6 +11,18 @@ async function start() {
     env.CORS_ORIGIN,
     { jwtSecret: env.JWT_SECRET, jwtExpiresIn: env.JWT_EXPIRES_IN },
     limitesDoEnv(env),
+    {
+      enviador: criarEnviadorSmtp({
+        host: env.SMTP_HOST,
+        port: env.SMTP_PORT,
+        secure: env.SMTP_SECURE,
+        usuario: env.SMTP_USER,
+        senha: env.SMTP_PASSWORD,
+        remetente: env.EMAIL_REMETENTE,
+      }),
+      urlBase: env.APP_URL_BASE,
+      validadeMinutos: env.REDEFINICAO_SENHA_VALIDADE_MINUTOS,
+    },
     { trustProxy: env.TRUST_PROXY },
   );
   const server = app.listen(env.PORT, '0.0.0.0', () => {

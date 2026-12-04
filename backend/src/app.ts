@@ -5,6 +5,7 @@ import swaggerUi from 'swagger-ui-express';
 import { criarGestorRouter } from './features/gestor/gestor.routes.js';
 import { criarIdentidadeRouter } from './features/identidade/identidade.routes.js';
 import { type ConfigLimites, criarLimitadoresIdentidade } from './features/identidade/limites.js';
+import type { ConfigRecuperacao } from './features/identidade/identidade.service.js';
 import type { ConfigSessao } from './features/identidade/token.js';
 import { criarSolicitanteRouter } from './features/solicitante/solicitante.routes.js';
 import { criarAcesso } from './shared/core/auth.js';
@@ -16,7 +17,7 @@ export interface OpcoesApp {
   trustProxy?: boolean | number;
 }
 
-export function createApp(corsOrigin: string | string[], sessao: ConfigSessao, limites: ConfigLimites, { trustProxy = false }: OpcoesApp = {}) {
+export function createApp(corsOrigin: string | string[], sessao: ConfigSessao, limites: ConfigLimites, recuperacao: ConfigRecuperacao, { trustProxy = false }: OpcoesApp = {}) {
   const app = express();
   const acesso = criarAcesso(sessao);
 
@@ -35,7 +36,7 @@ export function createApp(corsOrigin: string | string[], sessao: ConfigSessao, l
     response.json(openApi);
   });
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApi));
-  app.use('/api/v1', criarIdentidadeRouter(sessao, acesso, criarLimitadoresIdentidade(limites)), criarSolicitanteRouter(acesso), criarGestorRouter(acesso));
+  app.use('/api/v1', criarIdentidadeRouter(sessao, acesso, criarLimitadoresIdentidade(limites), recuperacao), criarSolicitanteRouter(acesso), criarGestorRouter(acesso));
 
   app.use((_request, response) => {
     response.status(404).json({ codigo: 'NAO_ENCONTRADO', mensagem: 'Rota não encontrada.' });

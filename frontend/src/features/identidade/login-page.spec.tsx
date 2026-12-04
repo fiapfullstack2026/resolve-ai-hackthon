@@ -19,11 +19,12 @@ const sessaoDe = (perfil: Usuario['perfil']): Sessao => ({
   },
 });
 
-function renderizar() {
+function renderizar(estado?: unknown) {
   render(
-    <SessaoProvider><MemoryRouter initialEntries={['/login']}>
+    <SessaoProvider><MemoryRouter initialEntries={[{ pathname: '/login', state: estado }]}>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/esqueci-senha" element={<h1>Tela de recuperação</h1>} />
         <Route path="/cadastro" element={<h1>Tela de cadastro</h1>} />
         <Route path="/solicitante" element={<h1>Área do solicitante</h1>} />
         <Route path="/gestor" element={<h1>Área do gestor</h1>} />
@@ -54,6 +55,24 @@ describe('LoginPage', () => {
     expect(screen.getByLabelText('E-mail')).toBeInTheDocument();
     expect(screen.getByLabelText('Senha')).toHaveAttribute('type', 'password');
     expect(screen.getAllByRole('link', { name: 'Criar conta' }).length).toBeGreaterThan(0);
+  });
+
+  it('oferece o caminho para recuperar a senha', async () => {
+    const user = renderizar();
+
+    await user.click(screen.getByRole('link', { name: 'Esqueci minha senha' }));
+
+    expect(await screen.findByRole('heading', { name: 'Tela de recuperação' })).toBeInTheDocument();
+  });
+
+  it('avisa que a senha foi redefinida quando vem da tela de redefinição, e só nesse caso', () => {
+    renderizar({ senhaRedefinida: true });
+    expect(screen.getByRole('status')).toHaveTextContent('Senha redefinida. Entre com a sua nova senha.');
+  });
+
+  it('não mostra o aviso de senha redefinida no acesso normal', () => {
+    renderizar();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('valida os campos antes de chamar a API', async () => {
