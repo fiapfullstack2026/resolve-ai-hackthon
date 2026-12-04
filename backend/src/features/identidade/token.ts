@@ -23,14 +23,15 @@ export function emitirToken(usuario: { id: string; perfil: Perfil }, config: Con
 
 /**
  * Valida assinatura (só HS256), expiração e a forma das claims. Devolve o id e o perfil do token
- * ou `null` para qualquer token inválido, sem detalhar o motivo.
+ * e o instante de emissão, ou `null` para qualquer token inválido, sem detalhar o motivo.
  */
-export function verificarToken(token: string, config: ConfigSessao): { id: string; perfil: Perfil } | null {
+export function verificarToken(token: string, config: ConfigSessao): { id: string; perfil: Perfil; emitidoEm?: number } | null {
   try {
     const claims = jwt.verify(token, config.jwtSecret, { algorithms: [ALGORITMO_JWT] });
     if (typeof claims === 'string' || typeof claims.sub !== 'string') return null;
     if (!PERFIS.includes(claims.perfil as Perfil)) return null;
-    return { id: claims.sub, perfil: claims.perfil as Perfil };
+    // `emitidoEm` é o `iat` em segundos; quem valida a sessão compara com a última troca de senha.
+    return { id: claims.sub, perfil: claims.perfil as Perfil, emitidoEm: typeof claims.iat === 'number' ? claims.iat : undefined };
   } catch {
     return null;
   }

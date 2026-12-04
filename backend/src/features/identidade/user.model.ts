@@ -14,6 +14,8 @@ export interface IUser {
   bloco?: string;
   apartamento?: string;
   senhaHash: string;
+  /** Última troca de senha por redefinição. Tokens de sessão emitidos antes dela deixam de valer. */
+  senhaAlteradaEm?: Date;
   perfil: Perfil;
   createdAt: Date;
   updatedAt: Date;
@@ -33,13 +35,14 @@ const userSchema = new Schema<IUser>(
     bloco: { type: String, trim: true },
     apartamento: { type: String, trim: true },
     senhaHash: { type: String, required: true, select: false },
+    senhaAlteradaEm: { type: Date },
     perfil: { type: String, enum: PERFIS, required: true, default: 'SOLICITANTE' },
   },
   {
     timestamps: true,
     toJSON: {
       transform(_document, data) {
-        const { _id, senhaHash, __v, condominioId, condominios, ...usuario } = data;
+        const { _id, senhaHash, senhaAlteradaEm, __v, condominioId, condominios, ...usuario } = data;
         return {
           id: String(_id),
           ...usuario,

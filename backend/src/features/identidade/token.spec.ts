@@ -42,7 +42,7 @@ describe('emitirToken', () => {
 
 describe('verificarToken', () => {
   it('devolve id e perfil de um token válido', () => {
-    expect(verificarToken(emitirToken(usuario, config), config)).toEqual({ id: usuario.id, perfil: 'SOLICITANTE' });
+    expect(verificarToken(emitirToken(usuario, config), config)).toEqual({ id: usuario.id, perfil: 'SOLICITANTE', emitidoEm: expect.any(Number) });
   });
 
   it('rejeita lixo, outro segredo e token expirado', () => {

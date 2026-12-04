@@ -25,3 +25,9 @@ export const condominiosDoGestorSchema = z.string()
   .transform((valor) => [...new Set(valor.split(',').map((nome) => nome.trim()).filter(Boolean))])
   .pipe(z.array(nomeDoCondominio).min(1));
 export const loginSchema = contaSchema.pick({ email: true, senha: true });
+/** Pedido de redefinição: só o e-mail. */
+export const esqueciSenhaSchema = contaSchema.pick({ email: true }).strict();
+// Tamanho folgado: o token gerado tem 43 caracteres. O valor real é conferido contra o hash no servidor.
+const tokenDeRedefinicao = z.string().trim().min(1).max(256);
+/** Redefinição: token do e-mail e nova senha, com a mesma regra do cadastro. */
+export const redefinirSenhaSchema = contaSchema.pick({ senha: true }).extend({ token: tokenDeRedefinicao }).strict();

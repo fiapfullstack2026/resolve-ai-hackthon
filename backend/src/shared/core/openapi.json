@@ -161,6 +161,83 @@
         "description": "Falhas de login são contadas por e-mail (cadastrado ou não) e por IP em uma janela de tempo. Ao atingir o limite, a API responde 429 com Retry-After, inclusive para a senha correta, e a resposta é a mesma para e-mail cadastrado e não cadastrado. Um login bem-sucedido zera a contagem do e-mail."
       }
     },
+    "/api/v1/auth/esqueci-senha": {
+      "post": {
+        "operationId": "solicitarRedefinicaoDeSenha",
+        "tags": [
+          "Identidade e Acesso"
+        ],
+        "summary": "Pedir redefinição de senha",
+        "security": [],
+        "x-perfis": [
+          "PUBLICO"
+        ],
+        "description": "Envia ao e-mail um link para redefinir a senha, se existir uma conta com ele. A resposta é sempre 202 e idêntica para e-mail cadastrado e não cadastrado, e é enviada antes do envio do e-mail. O link vale por 30 minutos, só pode ser usado uma vez e um novo pedido invalida o anterior. O token vai no fragmento da URL (`/redefinir-senha#token=...`). Limitado por e-mail e por IP.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EsqueciSenha"
+              },
+              "example": {
+                "email": "ana@example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Pedido aceito. Se a conta existir, o e-mail é enviado em seguida."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "429": {
+            "$ref": "#/components/responses/Erro429"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/redefinir-senha": {
+      "post": {
+        "operationId": "redefinirSenha",
+        "tags": [
+          "Identidade e Acesso"
+        ],
+        "summary": "Redefinir senha com o link do e-mail",
+        "security": [],
+        "x-perfis": [
+          "PUBLICO"
+        ],
+        "description": "Troca a senha com o token do e-mail. Token inexistente, expirado ou já usado retorna o mesmo 400 genérico das demais entradas inválidas. Ao trocar a senha, os tokens de sessão emitidos antes da troca deixam de valer (401 nas rotas autenticadas). Vale para SOLICITANTE e GESTOR e não altera os vínculos com condomínios. Limitado por IP.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedefinirSenha"
+              },
+              "example": {
+                "token": "Zk3q8R1vT0wYb7NfLd2xHc5P-eJm9AaUQ4sB6nXr1Vc",
+                "senha": "nova-senha-de-exemplo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Senha redefinida."
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro400"
+          },
+          "429": {
+            "$ref": "#/components/responses/Erro429"
+          }
+        }
+      }
+    },
     "/api/v1/auth/me": {
       "get": {
         "operationId": "obterUsuarioDaSessao",
@@ -1813,6 +1890,41 @@
               }
             },
             "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "EsqueciSenha": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RedefinirSenha": {
+        "type": "object",
+        "required": [
+          "token",
+          "senha"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Token do link enviado por e-mail (fragmento `#token=` da URL)."
+          },
+          "senha": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "description": "Até 72 bytes em UTF-8."
           }
         },
         "additionalProperties": false

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Types } from 'mongoose';
-import { condominiosPermitidos, decidirAcesso, extrairBearer } from './auth.js';
+import { condominiosPermitidos, decidirAcesso, extrairBearer, sessaoRevogadaPelaTrocaDeSenha } from './auth.js';
 
 describe('extrairBearer', () => {
   it('lê o token do esquema Bearer, sem diferenciar maiúsculas', () => {
@@ -50,5 +50,28 @@ describe('condominiosPermitidos', () => {
   it('ignora vínculos do outro perfil', () => {
     expect(condominiosPermitidos({ perfil: 'SOLICITANTE', condominios: [b] })).toEqual([]);
     expect(condominiosPermitidos({ perfil: 'GESTOR', condominioId: a })).toEqual([]);
+  });
+});
+
+describe('sessaoRevogadaPelaTrocaDeSenha', () => {
+  const troca = new Date('2026-12-04T12:00:30.500Z');
+  const emSegundos = (data: Date) => Math.floor(data.getTime() / 1000);
+
+  it('nunca revoga quando a senha não foi trocada', () => {
+    expect(sessaoRevogadaPelaTrocaDeSenha(1, undefined)).toBe(false);
+    expect(sessaoRevogadaPelaTrocaDeSenha(undefined, undefined)).toBe(false);
+  });
+
+  it('revoga o token emitido antes da troca', () => {
+    expect(sessaoRevogadaPelaTrocaDeSenha(emSegundos(troca) - 1, troca)).toBe(true);
+  });
+
+  it('mantém o token emitido no mesmo segundo da troca ou depois (login logo após redefinir)', () => {
+    expect(sessaoRevogadaPelaTrocaDeSenha(emSegundos(troca), troca)).toBe(false);
+    expect(sessaoRevogadaPelaTrocaDeSenha(emSegundos(troca) + 60, troca)).toBe(false);
+  });
+
+  it('revoga token sem instante de emissão quando houve troca', () => {
+    expect(sessaoRevogadaPelaTrocaDeSenha(undefined, troca)).toBe(true);
   });
 });

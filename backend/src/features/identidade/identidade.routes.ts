@@ -2,12 +2,19 @@ import { Router } from 'express';
 import { entradaInvalida, HttpError } from '../../shared/core/http-errors.js';
 import { consumirTodas } from '../../shared/core/limite-tentativas.js';
 import type { Acesso } from '../../shared/core/auth.js';
-import { cadastroSchema, loginSchema } from './identidade.schemas.js';
-import { autenticar, cadastrarSolicitante, ConviteInvalidoError } from './identidade.service.js';
+import { cadastroSchema, esqueciSenhaSchema, loginSchema, redefinirSenhaSchema } from './identidade.schemas.js';
+import {
+  autenticar, cadastrarSolicitante, type ConfigRecuperacao, ConviteInvalidoError, redefinirSenha, solicitarRedefinicaoDeSenha,
+} from './identidade.service.js';
 import type { LimitadoresIdentidade } from './limites.js';
 import type { ConfigSessao } from './token.js';
 
-export function criarIdentidadeRouter(sessao: ConfigSessao, { autenticado }: Acesso, limites: LimitadoresIdentidade) {
+export function criarIdentidadeRouter(
+  sessao: ConfigSessao,
+  { autenticado }: Acesso,
+  limites: LimitadoresIdentidade,
+  recuperacao: ConfigRecuperacao,
+) {
   const router = Router();
 
   router.post('/auth/cadastro', async (request, response) => {
@@ -58,6 +65,34 @@ export function criarIdentidadeRouter(sessao: ConfigSessao, { autenticado }: Ace
     limites.loginPorEmail.limpar(email);
     limites.loginPorIp.devolver(ip);
     response.json({ token: resultado.token, usuario: resultado.usuario.toJSON() });
+  });
+
+  router.post('/auth/esqueci-senha', (request, response) => {
+    const entrada = esqueciSenhaSchema.safeParse(request.body);
+    if (!entrada.success) throw entradaInvalida();
+
+    // E-mail existente ou não, a contagem e a resposta são as mesmas.
+    const { email } = entrada.data;
+    consumirTodas([
+      { limitador: limites.recuperacaoPorEmail, chave: email },
+      { limitador: limites.recuperacaoPorIp, chave: request.ip ?? 'desconhecido' },
+    ]);
+
+    // Responde antes de consultar o banco e enviar o e-mail: o tempo de resposta não revela se a conta existe.
+    response.status(202).end();
+    solicitarRedefinicaoDeSenha(email, recuperacao).catch(() => {
+      // Sem e-mail, token nem detalhes do erro no log.
+      console.error('Falha ao processar o pedido de redefinição de senha.');
+    });
+  });
+
+  router.post('/auth/redefinir-senha', async (request, response) => {
+    const entrada = redefinirSenhaSchema.safeParse(request.body);
+    if (!entrada.success) throw entradaInvalida();
+
+    consumirTodas([{ limitador: limites.redefinicaoPorIp, chave: request.ip ?? 'desconhecido' }]);
+    await redefinirSenha(entrada.data);
+    response.status(204).end();
   });
 
   router.get('/auth/me', autenticado, (request, response) => {

@@ -6,7 +6,7 @@ import { createApp, type OpcoesApp } from '../../src/app.js';
 import type { ConfigLimites } from '../../src/features/identidade/limites.js';
 import { User } from '../../src/features/identidade/user.model.js';
 import { criarCondominioDeTeste } from './condominios.js';
-import { LIMITES_TESTE, SESSAO_TESTE } from './config-teste.js';
+import { LIMITES_TESTE, RECUPERACAO_TESTE, SESSAO_TESTE } from './config-teste.js';
 import { conectarBancoDeTeste } from './mongo-test.js';
 
 const JANELA = 60_000;
@@ -18,7 +18,7 @@ describe('limite de tentativas de login e cadastro', () => {
   let aurora: Awaited<ReturnType<typeof criarCondominioDeTeste>>;
 
   async function subirApi(limites: Partial<ConfigLimites>, opcoes?: OpcoesApp) {
-    const server = createApp('http://localhost:5173', SESSAO_TESTE, { ...LIMITES_TESTE, ...limites }, opcoes).listen(0, '127.0.0.1');
+    const server = createApp('http://localhost:5173', SESSAO_TESTE, { ...LIMITES_TESTE, ...limites }, RECUPERACAO_TESTE, opcoes).listen(0, '127.0.0.1');
     servidores.push(server);
     await once(server, 'listening');
     const address = server.address();

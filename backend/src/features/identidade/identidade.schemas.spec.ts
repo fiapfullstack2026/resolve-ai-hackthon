@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cadastroSchema, condominioSeedSchema, condominiosDoGestorSchema, contaSchema, loginSchema } from './identidade.schemas.js';
+import { cadastroSchema, condominioSeedSchema, condominiosDoGestorSchema, contaSchema, esqueciSenhaSchema, loginSchema, redefinirSenhaSchema } from './identidade.schemas.js';
 
 const valido = {
   nome: 'Ana Silva',
@@ -121,5 +121,25 @@ describe('condominioSeedSchema (seed de condomínio)', () => {
   it('exige nome', () => {
     expect(condominioSeedSchema.safeParse({}).success).toBe(false);
     expect(condominioSeedSchema.safeParse({ nome: '  ' }).success).toBe(false);
+  });
+});
+
+describe('esqueciSenhaSchema', () => {
+  it('normaliza o e-mail e recusa campos extras', () => {
+    expect(esqueciSenhaSchema.parse({ email: ' ANA@Example.com ' })).toEqual({ email: 'ana@example.com' });
+    expect(esqueciSenhaSchema.safeParse({ email: 'ana@example.com', perfil: 'GESTOR' }).success).toBe(false);
+    expect(esqueciSenhaSchema.safeParse({ email: 'ana' }).success).toBe(false);
+    expect(esqueciSenhaSchema.safeParse({}).success).toBe(false);
+  });
+});
+
+describe('redefinirSenhaSchema', () => {
+  it('exige token e uma senha com a regra do cadastro', () => {
+    expect(redefinirSenhaSchema.parse({ token: ' abc ', senha: 'nova-senha-123' })).toEqual({ token: 'abc', senha: 'nova-senha-123' });
+    expect(redefinirSenhaSchema.safeParse({ token: 'abc', senha: '1234567' }).success).toBe(false);
+    expect(redefinirSenhaSchema.safeParse({ token: 'abc', senha: 'é'.repeat(37) }).success).toBe(false);
+    expect(redefinirSenhaSchema.safeParse({ token: '', senha: 'nova-senha-123' }).success).toBe(false);
+    expect(redefinirSenhaSchema.safeParse({ senha: 'nova-senha-123' }).success).toBe(false);
+    expect(redefinirSenhaSchema.safeParse({ token: 'abc', senha: 'nova-senha-123', email: 'x@y.com' }).success).toBe(false);
   });
 });

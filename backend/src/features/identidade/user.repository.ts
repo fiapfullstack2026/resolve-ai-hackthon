@@ -51,3 +51,9 @@ export async function acrescentarCondominiosAoGestor(email: string, condominios:
   );
   return resultado.modifiedCount === 1;
 }
+
+/** Troca a senha e registra o instante, que revoga os tokens de sessão emitidos antes dele. */
+export async function atualizarSenha(id: Types.ObjectId, senhaHash: string, agora: Date) {
+  const resultado = await User.updateOne({ _id: id }, { $set: { senhaHash, senhaAlteradaEm: agora } });
+  return resultado.matchedCount === 1;
+}

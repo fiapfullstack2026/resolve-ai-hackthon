@@ -10,6 +10,12 @@ export interface ConfigLimites {
   cadastroPorIp: RegraLimite;
   /** Cadastros com convite inválido por IP. É o limite que protege o código de convite. */
   conviteInvalidoPorIp: RegraLimite;
+  /** Pedidos de redefinição por e-mail, existente ou não. Limita o envio de e-mails a uma mesma pessoa. */
+  recuperacaoPorEmail: RegraLimite;
+  /** Pedidos de redefinição por IP. */
+  recuperacaoPorIp: RegraLimite;
+  /** Tentativas de redefinir com um token, por IP. */
+  redefinicaoPorIp: RegraLimite;
 }
 
 export interface LimitadoresIdentidade {
@@ -17,6 +23,9 @@ export interface LimitadoresIdentidade {
   loginPorIp: Limitador;
   cadastroPorIp: Limitador;
   conviteInvalidoPorIp: Limitador;
+  recuperacaoPorEmail: Limitador;
+  recuperacaoPorIp: Limitador;
+  redefinicaoPorIp: Limitador;
 }
 
 export function criarLimitadoresIdentidade(config: ConfigLimites): LimitadoresIdentidade {
@@ -25,5 +34,8 @@ export function criarLimitadoresIdentidade(config: ConfigLimites): LimitadoresId
     loginPorIp: criarLimitador(config.loginPorIp),
     cadastroPorIp: criarLimitador(config.cadastroPorIp),
     conviteInvalidoPorIp: criarLimitador(config.conviteInvalidoPorIp),
+    recuperacaoPorEmail: criarLimitador(config.recuperacaoPorEmail),
+    recuperacaoPorIp: criarLimitador(config.recuperacaoPorIp),
+    redefinicaoPorIp: criarLimitador(config.redefinicaoPorIp),
   };
 }

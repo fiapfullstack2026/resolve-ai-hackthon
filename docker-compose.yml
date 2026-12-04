@@ -14,12 +14,27 @@ services:
       retries: 12
       start_period: 10s
 
+  # Caixa de entrada de desenvolvimento: recebe os e-mails da API (recuperação de senha) sem enviá-los de verdade.
+  # Veja as mensagens em http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.34
+    ports:
+      - "127.0.0.1:${MAIL_UI_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 3s
+
   backend:
     build:
       context: .
       dockerfile: backend/Dockerfile
     depends_on:
       mongo:
+        condition: service_healthy
+      mailpit:
         condition: service_healthy
     environment:
       NODE_ENV: development
@@ -35,6 +50,17 @@ services:
       LIMITE_LOGIN_POR_IP: ${LIMITE_LOGIN_POR_IP:-20}
       LIMITE_CADASTRO_POR_IP: ${LIMITE_CADASTRO_POR_IP:-20}
       LIMITE_CONVITE_INVALIDO_POR_IP: ${LIMITE_CONVITE_INVALIDO_POR_IP:-5}
+      LIMITE_RECUPERACAO_POR_EMAIL: ${LIMITE_RECUPERACAO_POR_EMAIL:-3}
+      LIMITE_RECUPERACAO_POR_IP: ${LIMITE_RECUPERACAO_POR_IP:-10}
+      LIMITE_REDEFINICAO_POR_IP: ${LIMITE_REDEFINICAO_POR_IP:-10}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_REMETENTE: ${EMAIL_REMETENTE:-Resolve Aí <no-reply@resolve-ai.local>}
+      APP_URL_BASE: ${APP_URL_BASE:-http://localhost:${FRONTEND_PORT:-5173}}
+      REDEFINICAO_SENHA_VALIDADE_MINUTOS: ${REDEFINICAO_SENHA_VALIDADE_MINUTOS:-30}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-3000}:${BACKEND_PORT:-3000}"
     volumes:
