@@ -110,11 +110,13 @@ describe('POST /api/v1/auth/cadastro', () => {
     const rotacao = await provisionarCondominio({ nome: 'Bela Vista', rotacionar: true });
     if (rotacao.resultado !== 'convite-rotacionado') throw new Error('Rotação não ocorreu.');
 
-    const antigo = await cadastrar({ ...bia, codigoConvite: belaVista.codigo });
+    // E-mail próprio: este teste cria uma conta, e os casos de 400 abaixo esperam que o e-mail da Bia não exista.
+    const revogado = { ...bia, email: 'revogado@example.com' };
+    const antigo = await cadastrar({ ...revogado, codigoConvite: belaVista.codigo });
     expect(antigo.status).toBe(400);
     expect(await antigo.json()).toEqual(ENTRADA_INVALIDA);
 
-    const novo = await cadastrar({ ...bia, codigoConvite: rotacao.codigo });
+    const novo = await cadastrar({ ...revogado, codigoConvite: rotacao.codigo });
     expect(novo.status).toBe(201);
     expect((await novo.json()).condominio.nome).toBe('Bela Vista');
   });
