@@ -1,12 +1,12 @@
-import { Route, Routes } from 'react-router-dom';
-import { GestorHome } from '../../features/gestor/gestor-home';
-import { CadastroPage } from '../../features/identidade/cadastro-page';
-import { EsqueciSenhaPage } from '../../features/identidade/esqueci-senha-page';
-import { RedefinirSenhaPage } from '../../features/identidade/redefinir-senha-page';
-import { RotaProtegida } from '../../features/identidade/rota-protegida';
-import { LoginPage } from '../../features/identidade/login-page';
-import { SolicitanteHome } from '../../features/solicitante/solicitante-home';
-
+import { Route, Routes } from "react-router-dom";
+import { GestorHome } from "../../features/gestor/gestor-home";
+import { CadastroPage } from "../../features/identidade/cadastro-page";
+import { EsqueciSenhaPage } from "../../features/identidade/esqueci-senha-page";
+import { RedefinirSenhaPage } from "../../features/identidade/redefinir-senha-page";
+import { RotaProtegida } from "../../features/identidade/rota-protegida";
+import { LoginPage } from "../../features/identidade/login-page";
+import { SolicitanteHome } from "../../features/solicitante/solicitante-home";
+import { OcorrenciasPage } from "../../features/gestor/pages/ocorrencias-page";
 export function App() {
   return (
     <Routes>
@@ -15,7 +15,9 @@ export function App() {
         element={
           <main className="mx-auto max-w-3xl p-8">
             <h1 className="text-3xl font-semibold">Resolve Aí</h1>
-            <p className="mt-2 text-slate-600">Plataforma de gestão de ocorrências</p>
+            <p className="mt-2 text-slate-600">
+              Plataforma de gestão de ocorrências
+            </p>
           </main>
         }
       />
@@ -28,6 +30,8 @@ export function App() {
       </Route>
       <Route element={<RotaProtegida perfil="GESTOR" />}>
         <Route path="/gestor" element={<GestorHome />} />
+
+        <Route path="/gestor/ocorrencias" element={<OcorrenciasPage />} />
       </Route>
     </Routes>
   );
