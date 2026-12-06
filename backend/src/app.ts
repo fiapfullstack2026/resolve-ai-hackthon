@@ -11,13 +11,16 @@ import { criarSolicitanteRouter } from './features/solicitante/solicitante.route
 import { criarAcesso } from './shared/core/auth.js';
 import { tratarErros } from './shared/core/http-errors.js';
 import openApi from './shared/core/openapi.json' with { type: 'json' };
+import { criarArmazenamentoDeImagens } from './shared/ocorrencias/imagens.js';
 
 export interface OpcoesApp {
   /** Passado a `app.set('trust proxy', ...)`: `false` ou o número de proxies confiáveis. Veja `TRUST_PROXY`. */
   trustProxy?: boolean | number;
+  /** Pasta das imagens das ocorrências. Veja `UPLOAD_DIR`. */
+  uploadDir?: string;
 }
 
-export function createApp(corsOrigin: string | string[], sessao: ConfigSessao, limites: ConfigLimites, recuperacao: ConfigRecuperacao, { trustProxy = false }: OpcoesApp = {}) {
+export function createApp(corsOrigin: string | string[], sessao: ConfigSessao, limites: ConfigLimites, recuperacao: ConfigRecuperacao, { trustProxy = false, uploadDir = './uploads' }: OpcoesApp = {}) {
   const app = express();
   const acesso = criarAcesso(sessao);
 
@@ -36,7 +39,7 @@ export function createApp(corsOrigin: string | string[], sessao: ConfigSessao, l
     response.json(openApi);
   });
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApi));
-  app.use('/api/v1', criarIdentidadeRouter(sessao, acesso, criarLimitadoresIdentidade(limites), recuperacao), criarSolicitanteRouter(acesso), criarGestorRouter(acesso));
+  app.use('/api/v1', criarIdentidadeRouter(sessao, acesso, criarLimitadoresIdentidade(limites), recuperacao), criarSolicitanteRouter(acesso, criarArmazenamentoDeImagens(uploadDir)), criarGestorRouter(acesso));
 
   app.use((_request, response) => {
     response.status(404).json({ codigo: 'NAO_ENCONTRADO', mensagem: 'Rota não encontrada.' });

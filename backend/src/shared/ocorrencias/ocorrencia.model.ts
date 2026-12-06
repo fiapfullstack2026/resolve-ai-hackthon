@@ -44,6 +44,8 @@ export interface IOcorrencia {
   prioridade: Prioridade;
   status: StatusOcorrencia;
   solicitante: Types.ObjectId;
+  /** Condomínio do solicitante na abertura, lido da sessão. Toda consulta filtra por ele (`condominiosPermitidos`). Não sai na resposta. */
+  condominioId: Types.ObjectId;
   responsavel: Types.ObjectId | null;
   solucao: string | null;
   avaliacao: IAvaliacao | null;
@@ -88,6 +90,7 @@ const ocorrenciaSchema = new Schema<IOcorrencia>(
     prioridade: { type: String, enum: PRIORIDADES, required: true, default: 'MEDIA' },
     status: { type: String, enum: STATUS, required: true, default: 'ABERTA' },
     solicitante: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    condominioId: { type: Schema.Types.ObjectId, ref: 'Condominio', required: true },
     responsavel: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     solucao: { type: String, trim: true, default: null },
     avaliacao: { type: avaliacaoSchema, default: null },
@@ -106,5 +109,6 @@ const ocorrenciaSchema = new Schema<IOcorrencia>(
 );
 
 ocorrenciaSchema.index({ solicitante: 1, createdAt: -1 });
+ocorrenciaSchema.index({ condominioId: 1, createdAt: -1 });
 
 export const Ocorrencia = model<IOcorrencia>('Ocorrencia', ocorrenciaSchema);

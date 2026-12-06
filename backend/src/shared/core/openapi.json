@@ -342,7 +342,7 @@
             "$ref": "#/components/responses/Erro501"
           }
         },
-        "description": "Enviar os campos de texto e o arquivo de imagem no multipart. O status inicial é ABERTA, com prioridade MEDIA e histórico vazio.",
+        "description": "Enviar os campos de texto e o arquivo de imagem no multipart. A imagem é obrigatória: JPEG, PNG ou WebP, até 5 MB, conferida pelo conteúdo do arquivo. O condomínio vem da sessão. O status inicial é ABERTA, com prioridade MEDIA e histórico vazio. Campo ausente, imagem ausente, inválida ou grande demais resultam em 400. Conta de solicitante sem condomínio vinculado resulta em 403.",
         "requestBody": {
           "required": true,
           "content": {
@@ -359,7 +359,7 @@
               },
               "encoding": {
                 "imagem": {
-                  "contentType": "image/*"
+                  "contentType": "image/jpeg, image/png, image/webp"
                 }
               }
             }
@@ -627,7 +627,7 @@
             "$ref": "#/components/responses/Erro501"
           }
         },
-        "description": "Solicitantes acessam apenas ocorrências próprias. Gestores acessam todas.",
+        "description": "Solicitantes acessam apenas a imagem das próprias ocorrências. Gestores acessam as imagens das ocorrências dos condomínios vinculados. Fora da visibilidade, a resposta é 404, igual à de uma ocorrência inexistente.",
         "parameters": [
           {
             "$ref": "#/components/parameters/OcorrenciaId"
@@ -1456,7 +1456,8 @@
           },
           "imagem": {
             "type": "string",
-            "format": "binary"
+            "format": "binary",
+            "description": "JPEG, PNG ou WebP, até 5 MB."
           }
         },
         "additionalProperties": false

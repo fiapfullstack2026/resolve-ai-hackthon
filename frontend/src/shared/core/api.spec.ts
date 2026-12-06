@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { API_BASE_URL, ApiError, aoReceberNaoAutenticado, apiGet, apiPost } from './api';
+import { API_BASE_URL, ApiError, aoReceberNaoAutenticado, apiGet, apiPost, apiPostFormulario } from './api';
 
 const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
@@ -64,6 +64,32 @@ describe('apiPost', () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
 
     await expect(apiPost('/x', {})).rejects.toMatchObject({ status: 0, codigo: 'SEM_CONEXAO' });
+  });
+});
+
+describe('apiPostFormulario', () => {
+  afterEach(() => {
+    fetchMock.mockReset();
+  });
+
+  it('envia o FormData com o token e deixa o Content-Type (com o boundary) para o navegador', async () => {
+    fetchMock.mockResolvedValue(json(201, { id: '1' }));
+    const formulario = new FormData();
+    formulario.append('titulo', 'Lâmpada apagada');
+
+    await expect(apiPostFormulario('/ocorrencias', formulario, 'tok')).resolves.toEqual({ id: '1' });
+    expect(fetchMock).toHaveBeenCalledWith(`${API_BASE_URL}/ocorrencias`, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer tok' },
+      body: formulario,
+    });
+  });
+
+  it('converte o corpo Erro da API em ApiError', async () => {
+    fetchMock.mockResolvedValue(json(400, { codigo: 'ENTRADA_INVALIDA', mensagem: 'Confira os dados enviados.' }));
+
+    await expect(apiPostFormulario('/ocorrencias', new FormData(), 'tok'))
+      .rejects.toMatchObject({ status: 400, codigo: 'ENTRADA_INVALIDA' });
   });
 });
 

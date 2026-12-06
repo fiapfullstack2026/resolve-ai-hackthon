@@ -1,3 +1,4 @@
+import { Types } from 'mongoose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { User } from '../../src/features/identidade/user.model.js';
 import { buscarUsuarioPorEmail } from '../../src/features/identidade/user.repository.js';
@@ -48,6 +49,7 @@ describe('Persistência no MongoDB', () => {
       localizacao: 'Bloco A',
       imagem: 'foto-de-teste',
       solicitante: solicitante._id,
+      condominioId: new Types.ObjectId(),
     });
 
     const resultado = await Ocorrencia.findById(ocorrencia._id).orFail();
@@ -55,5 +57,16 @@ describe('Persistência no MongoDB', () => {
     expect(resultado.status).toBe('ABERTA');
     expect(resultado.prioridade).toBe('MEDIA');
     expect(resultado.historico).toHaveLength(0);
+  });
+
+  it('exige o condomínio da ocorrência, que filtra toda consulta', async () => {
+    await expect(Ocorrencia.create({
+      titulo: 'Sem condomínio',
+      descricao: 'Não deve ser gravada.',
+      categoria: 'Limpeza',
+      localizacao: 'Bloco A',
+      imagem: 'foto-de-teste',
+      solicitante: new Types.ObjectId(),
+    })).rejects.toMatchObject({ name: 'ValidationError' });
   });
 });

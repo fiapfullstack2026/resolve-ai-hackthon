@@ -44,3 +44,7 @@ export const tratarErros: ErrorRequestHandler = (error, _request, response, _nex
 
 export const acessoNegado = () =>
   new HttpError(403, 'ACESSO_NEGADO', 'Seu perfil não permite esta operação.');
+
+/** Recurso inexistente ou fora da visibilidade do usuário: a mesma resposta nos dois casos, para não revelar que ele existe. */
+export const naoEncontrado = () =>
+  new HttpError(404, 'NAO_ENCONTRADO', 'Recurso não encontrado.');
