@@ -11,7 +11,6 @@ export const aberturaSchema = z.object({
 
 /** Parâmetro `{id}` das rotas de uma ocorrência. */
 export const ocorrenciaIdSchema = z.object({ id: objectIdSchema });
-
 export const comentarioSchema = z.object({ texto: textoObrigatorio }).strict();
 export const avaliacaoSchema = z.object({
   nota: z.number().int().min(1).max(5),
