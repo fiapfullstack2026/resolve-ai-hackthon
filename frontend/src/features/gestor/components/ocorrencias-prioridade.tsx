@@ -32,15 +32,15 @@ export function OcorrenciaPrioridade({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5
+      className={`inline-flex items-center gap-1
         whitespace-nowrap text-xs font-semibold ${config.cor}`}
     >
       <span aria-hidden="true" className="flex shrink-0 items-end gap-[2px]">
-        {[5, 8, 11, 14].map((altura, index) => (
+        {[4, 6, 9, 12].map((altura, index) => (
           <span
             key={altura}
             style={{ height: altura }}
-            className={`w-[3px] rounded-[1px] ${
+            className={`w-[2px] rounded-[1px] ${
               index < config.nivel ? config.barra : "bg-[#DAD7DF]"
             }`}
           />

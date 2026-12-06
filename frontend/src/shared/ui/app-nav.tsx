@@ -14,7 +14,7 @@ const ROTULO_PERFIL = {
 } as const;
 
 const MENU_STYLE =
-  "rounded-card px-5 py-3 text-base font-bold leading-normal text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+  "whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold leading-normal text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 /**
  * AppNav do Figma. Variante pública ou autenticada.
@@ -22,10 +22,10 @@ const MENU_STYLE =
  */
 export function AppNav({ usuario, condominio, onSair }: AppNavProps) {
   return (
-    <header className="flex h-[70px] w-full items-center gap-2 rounded-[40px] bg-ink pl-7 pr-3.5">
+    <header className="flex h-14 w-full items-center gap-2 rounded-[28px] bg-ink pl-5 pr-3">
       <Link
         to="/"
-        className="min-w-0 flex-1 truncate text-[21px] font-extrabold leading-normal text-white"
+        className="min-w-0 flex-1 truncate text-lg font-extrabold leading-normal text-white"
       >
         Resolve <span className="text-brand-accent">Aí</span>
         {usuario && condominio && (
@@ -36,7 +36,7 @@ export function AppNav({ usuario, condominio, onSair }: AppNavProps) {
       {usuario?.perfil === "GESTOR" && (
         <nav
           aria-label="Navegação do gestor"
-          className="flex items-center gap-2"
+          className="flex shrink-0 items-center gap-1"
         >
           <NavLink
             to="/gestor"
@@ -61,14 +61,14 @@ export function AppNav({ usuario, condominio, onSair }: AppNavProps) {
 
       {usuario && (
         <>
-          <p className="px-3.5 text-sm leading-normal text-nav-muted">
+          <p className="hidden px-2 text-xs leading-normal text-nav-muted md:block">
             {usuario.nome} · {ROTULO_PERFIL[usuario.perfil]}
           </p>
 
           <button
             type="button"
             onClick={onSair}
-            className="rounded-card px-5 py-3 text-base font-bold leading-normal text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className={`${MENU_STYLE} shrink-0 hover:bg-white/10`}
           >
             Sair
           </button>

@@ -19,20 +19,20 @@ export function OcorrenciasPaginacao({
   const fim = Math.min(page * limit, total);
 
   return (
-    <div className="flex flex-col items-center justify-between gap-3 px-1 sm:flex-row">
+    <div className="flex flex-col items-center justify-between gap-2 px-1 sm:flex-row">
       <p className="text-xs font-medium text-muted" aria-live="polite">
         Mostrando {inicio}–{fim} de {total}
       </p>
 
       <nav
         aria-label="Paginação das ocorrências"
-        className="flex flex-wrap items-center justify-center gap-1.5"
+        className="flex flex-wrap items-center justify-center gap-1"
       >
         <Button
           variant="outline"
           disabled={page <= 1}
           onClick={() => onChange(page - 1)}
-          className="!h-9 !border-line !px-3 !text-xs !font-medium !text-ink"
+          className="!h-8 !border-line !px-2.5 !text-xs !font-medium !text-ink"
         >
           Anterior
         </Button>
@@ -50,7 +50,7 @@ export function OcorrenciasPaginacao({
               onClick={() => {
                 if (!ativa) onChange(numero);
               }}
-              className={`!h-9 !min-w-9 !px-2 !text-xs !font-semibold ${
+              className={`!h-8 !min-w-8 !px-1.5 !text-xs !font-semibold ${
                 ativa ? "" : "!border-line !text-ink"
               }`}
             >
@@ -63,7 +63,7 @@ export function OcorrenciasPaginacao({
           variant="outline"
           disabled={page >= totalPaginas}
           onClick={() => onChange(page + 1)}
-          className="!h-9 !border-line !px-3 !text-xs !font-medium !text-ink"
+          className="!h-8 !border-line !px-2.5 !text-xs !font-medium !text-ink"
         >
           Próxima
         </Button>

@@ -11,9 +11,9 @@ type OcorrenciasFiltrosProps = {
 };
 
 const SELECT_STYLE = `
-  h-10 w-full min-w-0 cursor-pointer
+  h-9 w-full min-w-0 cursor-pointer
   rounded-field border border-field
-  bg-white px-4 text-sm font-medium text-ink
+  bg-white px-3 text-xs font-medium text-ink
   transition-colors
   hover:border-muted
   focus:border-brand
@@ -27,12 +27,12 @@ export function OcorrenciasFiltros({
   onChange,
 }: OcorrenciasFiltrosProps) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
       <input
         type="search"
         aria-label="Buscar ocorrência"
         placeholder="Buscar ocorrência"
-        className="h-10 w-full min-w-0 rounded-field border border-field bg-white px-4 text-sm text-ink outline-none placeholder:text-placeholder transition-colors hover:border-muted focus:border-brand focus:ring-1 focus:ring-brand"
+        className="h-9 w-full min-w-0 rounded-field border border-field bg-white px-3 text-xs text-ink outline-none placeholder:text-placeholder transition-colors hover:border-muted focus:border-brand focus:ring-1 focus:ring-brand"
         value={filtros.busca ?? ""}
         onChange={(event) =>
           onChange({
@@ -63,6 +63,7 @@ export function OcorrenciasFiltros({
           </option>
         ))}
       </select>
+
       <select
         aria-label="Filtrar por status"
         className={SELECT_STYLE}
@@ -82,6 +83,7 @@ export function OcorrenciasFiltros({
         <option value="RESOLVIDA">Resolvida</option>
         <option value="CANCELADA">Cancelada</option>
       </select>
+
       <select
         aria-label="Filtrar por prioridade"
         className={SELECT_STYLE}

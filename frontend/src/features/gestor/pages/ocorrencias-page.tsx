@@ -76,20 +76,19 @@ export function OcorrenciasPage() {
   }
 
   function selecionarOcorrencia(id: string) {
-    // Integração com o detalhe compartilhado pendente da issue #8.
     setOcorrenciaSelecionada(id);
   }
 
   return (
     <AreaAutenticada>
-      <section className="mx-auto flex w-full max-w-[1200px] flex-col gap-4">
+      <section className="mx-auto flex w-full max-w-[1100px] flex-col gap-3">
         {/* Cabeçalho */}
-        <header>
-          <h1 className="text-[30px] font-extrabold text-ink">
+        <header className="space-y-1">
+          <h1 className="text-[28px] font-extrabold leading-tight text-ink">
             Painel do gestor
           </h1>
 
-          <p className="text-base font-normal text-muted">
+          <p className="text-sm font-normal text-muted">
             Acompanhe e priorize as ocorrências do condomínio.
           </p>
         </header>
@@ -102,15 +101,15 @@ export function OcorrenciasPage() {
         />
 
         {/* Resultados */}
-        <div className="flex flex-col gap-3" aria-busy={carregando}>
+        <div className="flex flex-col gap-2" aria-busy={carregando}>
           {carregando ? (
             <div
               role="status"
-              className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-2xl border border-line bg-white p-6"
+              className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-xl border border-line bg-white p-4"
             >
               <span
                 aria-hidden="true"
-                className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-brand"
+                className="h-5 w-5 animate-spin rounded-full border-2 border-line border-t-brand"
               />
 
               <p className="text-sm text-muted">Carregando ocorrências...</p>
@@ -118,20 +117,20 @@ export function OcorrenciasPage() {
           ) : erro ? (
             <div
               role="alert"
-              className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-2xl border border-line bg-white p-6 text-center"
+              className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-xl border border-line bg-white p-4 text-center"
             >
               <p className="text-sm font-bold text-brand">{erro}</p>
 
               <Button
-                className="!h-9 !px-4 !text-sm"
+                className="!h-8 !px-3 !text-xs"
                 onClick={() => setTentativa((valor) => valor + 1)}
               >
                 Tentar novamente
               </Button>
             </div>
           ) : dados && dados.items.length === 0 ? (
-            <div className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-2xl border border-line bg-white p-6 text-center">
-              <h2 className="text-base font-bold text-ink">
+            <div className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-xl border border-line bg-white p-4 text-center">
+              <h2 className="text-sm font-bold text-ink">
                 Nenhuma ocorrência encontrada
               </h2>
 
@@ -141,7 +140,7 @@ export function OcorrenciasPage() {
 
               <Button
                 variant="outline"
-                className="mt-2 !h-9 !px-4 !text-sm"
+                className="mt-1 !h-8 !px-3 !text-xs"
                 onClick={() => {
                   setFiltros({ ...FILTROS_INICIAIS });
                   setOcorrenciaSelecionada(null);
@@ -167,11 +166,10 @@ export function OcorrenciasPage() {
           ) : null}
         </div>
 
-        {/* Detalhe temporário */}
         {ocorrenciaSelecionada && (
           <div
             role="status"
-            className="rounded-xl bg-note px-4 py-3 text-sm text-note-fg"
+            className="rounded-lg bg-note px-3 py-2 text-xs text-note-fg"
           >
             Ocorrência selecionada. A visualização do detalhe será integrada com
             a issue #8.
