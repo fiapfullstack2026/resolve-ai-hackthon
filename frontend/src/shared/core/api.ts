@@ -25,9 +25,12 @@ export function aoReceberNaoAutenticado(tratar: PerdaDeSessao) {
   };
 }
 
-async function requisitar<T>(metodo: 'GET' | 'POST', path: string, body?: unknown, token?: string): Promise<T> {
+/** Corpo da requisição: JSON ou multipart (`FormData`, cujo Content-Type com o boundary o navegador define). */
+type Corpo = { json: unknown } | { formulario: FormData };
+
+async function requisitar<T>(metodo: 'GET' | 'POST', path: string, corpo?: Corpo, token?: string): Promise<T> {
   const headers: Record<string, string> = {};
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (corpo && 'json' in corpo) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let response: Response;
@@ -35,7 +38,7 @@ async function requisitar<T>(metodo: 'GET' | 'POST', path: string, body?: unknow
     response = await fetch(`${API_BASE_URL}${path}`, {
       method: metodo,
       headers,
-      ...(body !== undefined && { body: JSON.stringify(body) }),
+      ...(corpo && { body: 'json' in corpo ? JSON.stringify(corpo.json) : corpo.formulario }),
     });
   } catch {
     throw new ApiError(0, 'SEM_CONEXAO', 'Não foi possível falar com o servidor. Tente novamente.');
@@ -58,7 +61,12 @@ async function requisitar<T>(metodo: 'GET' | 'POST', path: string, body?: unknow
 }
 
 export function apiPost<T>(path: string, body: unknown, token?: string) {
-  return requisitar<T>('POST', path, body, token);
+  return requisitar<T>('POST', path, { json: body }, token);
+}
+
+/** POST multipart autenticado, para envios com arquivo. */
+export function apiPostFormulario<T>(path: string, formulario: FormData, token: string) {
+  return requisitar<T>('POST', path, { formulario }, token);
 }
 
 /** GET autenticado com o token da sessão. */

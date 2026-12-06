@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 type AppNavProps = {
   /** Usuário autenticado: mostra "Nome · Perfil" e a ação Sair. Sem ele, é a variante pública. */
@@ -16,11 +16,21 @@ const ROTULO_PERFIL = {
 const MENU_STYLE =
   "whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold leading-normal text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
+const itemDoMenu = (ativo: boolean) =>
+  `${MENU_STYLE} ${ativo ? "bg-brand" : "hover:bg-white/10"}`;
+
+const NOVA_OCORRENCIA = "/solicitante/ocorrencias/nova";
+
 /**
  * AppNav do Figma. Variante pública ou autenticada.
  * Os itens de navegação são exibidos conforme o perfil.
  */
 export function AppNav({ usuario, condominio, onSair }: AppNavProps) {
+  const { pathname } = useLocation();
+  const novaAtiva = pathname === NOVA_OCORRENCIA;
+  // O detalhe de uma ocorrência continua sob "Minhas ocorrências", como no Figma.
+  const minhasAtiva = !novaAtiva && (pathname === "/solicitante" || pathname.startsWith("/solicitante/ocorrencias/"));
+
   return (
     <header className="flex h-14 w-full items-center gap-2 rounded-[28px] bg-ink pl-5 pr-3">
       <Link
@@ -56,6 +66,29 @@ export function AppNav({ usuario, condominio, onSair }: AppNavProps) {
           >
             Ocorrências
           </NavLink>
+        </nav>
+      )}
+
+      {usuario?.perfil === "SOLICITANTE" && (
+        <nav
+          aria-label="Navegação do solicitante"
+          className="flex shrink-0 items-center gap-1"
+        >
+          <Link
+            to="/solicitante"
+            aria-current={minhasAtiva ? "page" : undefined}
+            className={itemDoMenu(minhasAtiva)}
+          >
+            Minhas ocorrências
+          </Link>
+
+          <Link
+            to={NOVA_OCORRENCIA}
+            aria-current={novaAtiva ? "page" : undefined}
+            className={itemDoMenu(novaAtiva)}
+          >
+            Nova ocorrência
+          </Link>
         </nav>
       )}
 

@@ -5,6 +5,7 @@ import { EsqueciSenhaPage } from "../../features/identidade/esqueci-senha-page";
 import { RedefinirSenhaPage } from "../../features/identidade/redefinir-senha-page";
 import { RotaProtegida } from "../../features/identidade/rota-protegida";
 import { LoginPage } from "../../features/identidade/login-page";
+import { NovaOcorrenciaPage } from "../../features/solicitante/pages/nova-ocorrencia-page";
 import { SolicitanteHome } from "../../features/solicitante/solicitante-home";
 import { OcorrenciasPage } from "../../features/gestor/pages/ocorrencias-page";
 export function App() {
@@ -27,6 +28,7 @@ export function App() {
       <Route path="/redefinir-senha" element={<RedefinirSenhaPage />} />
       <Route element={<RotaProtegida perfil="SOLICITANTE" />}>
         <Route path="/solicitante" element={<SolicitanteHome />} />
+        <Route path="/solicitante/ocorrencias/nova" element={<NovaOcorrenciaPage />} />
       </Route>
       <Route element={<RotaProtegida perfil="GESTOR" />}>
         <Route path="/gestor" element={<GestorHome />} />

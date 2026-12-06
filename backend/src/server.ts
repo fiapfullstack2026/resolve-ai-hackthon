@@ -23,7 +23,7 @@ async function start() {
       urlBase: env.APP_URL_BASE,
       validadeMinutos: env.REDEFINICAO_SENHA_VALIDADE_MINUTOS,
     },
-    { trustProxy: env.TRUST_PROXY },
+    { trustProxy: env.TRUST_PROXY, uploadDir: env.UPLOAD_DIR },
   );
   const server = app.listen(env.PORT, '0.0.0.0', () => {
     console.log(`API Resolve Aí na porta ${env.PORT}.`);
