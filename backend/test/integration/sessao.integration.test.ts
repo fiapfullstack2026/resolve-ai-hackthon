@@ -154,11 +154,14 @@ describe('sessão: GET /auth/me e rotas protegidas', () => {
       expect(await response.json()).toEqual(ACESSO_NEGADO);
     });
 
-    it('deixa o perfil permitido chegar ao handler (ainda 501 até as próximas issues)', async () => {
+    it('deixa o perfil permitido chegar ao handler', async () => {
+      // Rotas ainda reservadas no contrato respondem 501.
       expect((await get('/gestao/dashboard', tokenGestor)).status).toBe(501);
-      expect((await get('/ocorrencias/minhas', tokenSolicitante)).status).toBe(501);
-      expect((await get('/ocorrencias/66ba0148295f73a3bbc12301', tokenGestor)).status).toBe(501);
-      expect((await get('/ocorrencias/66ba0148295f73a3bbc12301', tokenSolicitante)).status).toBe(501);
+      expect((await get('/ocorrencias/66ba0148295f73a3bbc12301/historico', tokenSolicitante)).status).toBe(501);
+      // Rotas implementadas: lista própria e detalhe de id inexistente (404, e não 403) para ambos os perfis.
+      expect((await get('/ocorrencias/minhas', tokenSolicitante)).status).toBe(200);
+      expect((await get('/ocorrencias/66ba0148295f73a3bbc12301', tokenGestor)).status).toBe(404);
+      expect((await get('/ocorrencias/66ba0148295f73a3bbc12301', tokenSolicitante)).status).toBe(404);
     });
 
     it('autentica antes de qualquer outra regra: token inválido dá 401, não 403', async () => {

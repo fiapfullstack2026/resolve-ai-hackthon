@@ -3,10 +3,12 @@ import { type Acesso, condominiosPermitidos } from '../../shared/core/auth.js';
 import { acessoNegado, entradaInvalida, naoEncontrado } from '../../shared/core/http-errors.js';
 import { notImplemented } from '../../shared/core/not-implemented.js';
 import { type ArmazenamentoDeImagens, detectarTipoDeImagem, TIPOS_DE_IMAGEM } from '../../shared/ocorrencias/imagens.js';
-import { buscarImagemVisivel, criarOcorrencia } from '../../shared/ocorrencias/ocorrencia.repository.js';
-import { paraOcorrencia } from '../../shared/ocorrencias/ocorrencia.resposta.js';
+import {
+  buscarImagemVisivel, buscarOcorrenciaVisivel, criarOcorrencia, listarOcorrenciasVisiveis,
+} from '../../shared/ocorrencias/ocorrencia.repository.js';
+import { paraOcorrencia, paraResumo } from '../../shared/ocorrencias/ocorrencia.resposta.js';
 import { novaOcorrencia, receberAbertura } from './abertura.js';
-import { aberturaSchema, ocorrenciaIdSchema } from './solicitante.schemas.js';
+import { aberturaSchema, minhasOcorrenciasSchema, ocorrenciaIdSchema } from './solicitante.schemas.js';
 
 /** Permissões conforme `x-perfis` do OpenAPI. */
 export function criarSolicitanteRouter({ autenticado, comPerfil }: Acesso, imagens: ArmazenamentoDeImagens) {
@@ -37,8 +39,25 @@ export function criarSolicitanteRouter({ autenticado, comPerfil }: Acesso, image
     }
   });
 
-  router.get('/ocorrencias/minhas', soSolicitante, notImplemented);
-  router.get('/ocorrencias/:id', ambos, notImplemented);
+  // A visibilidade já limita o SOLICITANTE às ocorrências que ele abriu.
+  router.get('/ocorrencias/minhas', ...soSolicitante, async (request, response) => {
+    const entrada = minhasOcorrenciasSchema.safeParse(request.query);
+    if (!entrada.success) throw entradaInvalida();
+
+    const { page, limit } = entrada.data;
+    const { items, total } = await listarOcorrenciasVisiveis(request.usuario!, { page, limit });
+    response.json({ items: items.map(paraResumo), page, limit, total });
+  });
+
+  // Detalhe compartilhado: dono ou gestor do condomínio da ocorrência. Fora disso, 404, como se ela não existisse.
+  router.get('/ocorrencias/:id', ...ambos, async (request, response) => {
+    const entrada = ocorrenciaIdSchema.safeParse(request.params);
+    if (!entrada.success) throw entradaInvalida();
+
+    const ocorrencia = await buscarOcorrenciaVisivel(entrada.data.id, request.usuario!);
+    if (!ocorrencia) throw naoEncontrado();
+    response.json(paraOcorrencia(ocorrencia));
+  });
   router.get('/ocorrencias/:id/historico', ambos, notImplemented);
 
   // Dono ou gestor do condomínio da ocorrência. Fora disso, 404, como se a ocorrência não existisse.

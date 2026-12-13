@@ -1,4 +1,4 @@
-import type { Types } from 'mongoose';
+import { Types } from 'mongoose';
 import { condominiosPermitidos, type UsuarioDaSessao } from '../core/auth.js';
 
 type UsuarioDoFiltro = Pick<UsuarioDaSessao, 'perfil' | 'condominioId' | 'condominios'> & { _id: Types.ObjectId };
@@ -11,4 +11,12 @@ type UsuarioDoFiltro = Pick<UsuarioDaSessao, 'perfil' | 'condominioId' | 'condom
 export function filtroDeVisibilidade(usuario: UsuarioDoFiltro) {
   const noCondominio = { condominioId: { $in: condominiosPermitidos(usuario) } };
   return usuario.perfil === 'SOLICITANTE' ? { ...noCondominio, solicitante: usuario._id } : noCondominio;
+}
+
+/**
+ * Filtro de uma ocorrência pelo id, dentro da visibilidade do usuário. Fora dela a consulta não encontra nada, e a
+ * rota responde 404 como se a ocorrência não existisse. Espera um id já validado (`objectIdSchema`).
+ */
+export function filtroDaOcorrenciaVisivel(id: string, usuario: UsuarioDoFiltro) {
+  return { ...filtroDeVisibilidade(usuario), _id: new Types.ObjectId(id) };
 }

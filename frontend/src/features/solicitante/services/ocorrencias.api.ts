@@ -1,30 +1,7 @@
-import { apiPostFormulario } from '../../../shared/core/api';
+import { apiGet, apiPostFormulario } from '../../../shared/core/api';
+import type { Ocorrencia, PaginaOcorrencias } from '../../../shared/ocorrencias/ocorrencia.types';
 
-/** Schema `Ocorrencia` do OpenAPI, como a abertura devolve. */
-export type Ocorrencia = {
-  id: string;
-  titulo: string;
-  descricao: string;
-  categoria: string;
-  localizacao: string;
-  imagemUrl: string;
-  prioridade: 'BAIXA' | 'MEDIA' | 'ALTA';
-  status: 'ABERTA' | 'EM_ANALISE' | 'EM_ATENDIMENTO' | 'RESOLVIDA' | 'CANCELADA';
-  solicitante: string;
-  responsavel: string | null;
-  createdAt: string;
-  updatedAt: string;
-  solucao: string | null;
-  avaliacao: { nota: number; comentario?: string } | null;
-  comentarios: { id: string; texto: string; autor: string; dataHora: string }[];
-  historico: {
-    statusAnterior: Ocorrencia['status'];
-    novoStatus: Ocorrencia['status'];
-    dataHora: string;
-    usuarioResponsavel: string;
-    observacao: string;
-  }[];
-};
+export type { Ocorrencia } from '../../../shared/ocorrencias/ocorrencia.types';
 
 /** Schema `Abertura`: os campos de texto e o arquivo da imagem. */
 export type Abertura = {
@@ -41,4 +18,10 @@ export function abrirOcorrencia(token: string, { imagem, ...campos }: Abertura) 
   for (const [campo, valor] of Object.entries(campos)) formulario.append(campo, valor);
   formulario.append('imagem', imagem, imagem.name);
   return apiPostFormulario<Ocorrencia>('/ocorrencias', formulario, token);
+}
+
+/** `GET /ocorrencias/minhas`: uma página das ocorrências abertas pelo solicitante da sessão, das mais recentes às mais antigas. */
+export function listarMinhasOcorrencias(token: string, { page, limit }: { page: number; limit: number }) {
+  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+  return apiGet<PaginaOcorrencias>(`/ocorrencias/minhas?${query}`, token);
 }

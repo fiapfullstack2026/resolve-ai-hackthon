@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { API_BASE_URL, ApiError, aoReceberNaoAutenticado, apiGet, apiPost, apiPostFormulario } from './api';
+import {
+  API_BASE_URL, ApiError, aoReceberNaoAutenticado, apiGet, apiGetArquivo, apiPost, apiPostFormulario, urlNaApi,
+} from './api';
 
 const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
@@ -135,5 +137,46 @@ describe('apiGet', () => {
     await expect(apiPost('/auth/login', {})).rejects.toMatchObject({ status: 401 });
     expect(tratar).not.toHaveBeenCalled();
     desfazer();
+  });
+});
+
+describe('urlNaApi', () => {
+  const origemDaApi = new URL(API_BASE_URL, window.location.origin).origin;
+
+  it('resolve o caminho devolvido pela API na origem da API', () => {
+    expect(urlNaApi('/api/v1/ocorrencias/1/imagem')).toBe(`${origemDaApi}/api/v1/ocorrencias/1/imagem`);
+  });
+
+  it.each(['https://outro.example.com/imagem.jpg', '//outro.example.com/imagem.jpg'])('recusa %s, de outra origem', (caminho) => {
+    expect(urlNaApi(caminho)).toBeNull();
+  });
+});
+
+describe('apiGetArquivo', () => {
+  afterEach(() => {
+    fetchMock.mockReset();
+  });
+
+  it('baixa o arquivo com o token da sessão e devolve o Blob', async () => {
+    fetchMock.mockResolvedValue(new Response(new Uint8Array([0xff, 0xd8, 0xff]), { status: 200, headers: { 'Content-Type': 'image/jpeg' } }));
+
+    const arquivo = await apiGetArquivo('/api/v1/ocorrencias/1/imagem', 'token-de-teste');
+
+    expect(arquivo.size).toBe(3);
+    expect(fetchMock).toHaveBeenCalledWith(urlNaApi('/api/v1/ocorrencias/1/imagem'), {
+      method: 'GET',
+      headers: { Authorization: 'Bearer token-de-teste' },
+    });
+  });
+
+  it('converte o erro da API em ApiError', async () => {
+    fetchMock.mockResolvedValue(json(404, { codigo: 'NAO_ENCONTRADO', mensagem: 'Recurso não encontrado.' }));
+
+    await expect(apiGetArquivo('/api/v1/ocorrencias/1/imagem', 't')).rejects.toMatchObject({ status: 404, codigo: 'NAO_ENCONTRADO' });
+  });
+
+  it('não envia o token para outra origem', async () => {
+    await expect(apiGetArquivo('https://outro.example.com/x.jpg', 't')).rejects.toBeInstanceOf(ApiError);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

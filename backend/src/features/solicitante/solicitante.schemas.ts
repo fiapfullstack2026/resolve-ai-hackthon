@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { objectIdSchema, textoObrigatorio } from '../../shared/ocorrencias/ocorrencia.schemas.js';
+import { objectIdSchema, paginacaoSchema, textoObrigatorio } from '../../shared/ocorrencias/ocorrencia.schemas.js';
 
 // Campos de texto do multipart. O parser (`receberAbertura`) entrega a imagem separadamente, em `request.file`.
 export const aberturaSchema = z.object({
@@ -8,6 +8,9 @@ export const aberturaSchema = z.object({
   categoria: textoObrigatorio,
   localizacao: textoObrigatorio,
 }).strict();
+
+/** Query de `GET /ocorrencias/minhas`: só `page` e `limit`, como no OpenAPI. */
+export const minhasOcorrenciasSchema = paginacaoSchema.strict();
 
 /** Parâmetro `{id}` das rotas de uma ocorrência. */
 export const ocorrenciaIdSchema = z.object({ id: objectIdSchema });

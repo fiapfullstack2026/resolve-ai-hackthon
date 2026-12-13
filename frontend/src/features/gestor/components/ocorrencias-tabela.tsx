@@ -1,6 +1,6 @@
 import type { OcorrenciaResumo } from "../types/ocorrencias.types";
-import { OcorrenciaStatus } from "./ocorrencias-status";
-import { OcorrenciaPrioridade } from "./ocorrencias-prioridade";
+import { OcorrenciaStatus } from "../../../shared/ocorrencias/ocorrencia-status";
+import { OcorrenciaPrioridade } from "../../../shared/ocorrencias/ocorrencia-prioridade";
 
 type OcorrenciasTabelaProps = {
   ocorrencias: OcorrenciaResumo[];

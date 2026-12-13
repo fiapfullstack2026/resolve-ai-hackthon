@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, apiGet } from '../../shared/core/api';
 import { GestorHome } from '../gestor/gestor-home';
-import { SolicitanteHome } from '../solicitante/solicitante-home';
+import { AreaAutenticada } from './area-autenticada';
 import type { Sessao, Usuario } from './identidade.api';
 import { destinoDaRota, RotaProtegida } from './rota-protegida';
 import { SessaoProvider } from './sessao-context';
@@ -26,7 +26,8 @@ function renderizar(rota: string) {
         <Routes>
           <Route path="/login" element={<h1>Tela de login</h1>} />
           <Route element={<RotaProtegida perfil="SOLICITANTE" />}>
-            <Route path="/solicitante" element={<SolicitanteHome />} />
+            {/* Destino simples: o guarda não depende do que a área do solicitante carrega. */}
+            <Route path="/solicitante" element={<AreaAutenticada><h1>Área do solicitante</h1></AreaAutenticada>} />
           </Route>
           <Route element={<RotaProtegida perfil="GESTOR" />}>
             <Route path="/gestor" element={<GestorHome />} />
