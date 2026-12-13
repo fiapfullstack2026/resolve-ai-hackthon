@@ -10,7 +10,7 @@ import {
 
 import { OcorrenciasFiltros } from "../components/ocorrencias-filtros";
 import { OcorrenciasTabela } from "../components/ocorrencias-tabela";
-import { OcorrenciasPaginacao } from "../components/ocorrencias-paginacao";
+import { OcorrenciasPaginacao } from "../../../shared/ocorrencias/ocorrencias-paginacao";
 
 import type {
   FiltrosOcorrencias,
