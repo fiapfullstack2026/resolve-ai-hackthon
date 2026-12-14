@@ -9,6 +9,9 @@ import { MinhasOcorrenciasPage } from "../../features/solicitante/pages/minhas-o
 import { NovaOcorrenciaPage } from "../../features/solicitante/pages/nova-ocorrencia-page";
 import { OcorrenciaPage } from "../../features/solicitante/pages/ocorrencia-page";
 import { OcorrenciasPage } from "../../features/gestor/pages/ocorrencias-page";
+import { OcorrenciaDetalhePage } from "../../features/gestor/pages/ocorrencia-detalhe-page";
+import { GestaoOcorrenciaPage } from "../../features/gestor/pages/gestao-ocorrencia-page";
+
 export function App() {
   return (
     <Routes>
@@ -29,13 +32,29 @@ export function App() {
       <Route path="/redefinir-senha" element={<RedefinirSenhaPage />} />
       <Route element={<RotaProtegida perfil="SOLICITANTE" />}>
         <Route path="/solicitante" element={<MinhasOcorrenciasPage />} />
-        <Route path="/solicitante/ocorrencias/nova" element={<NovaOcorrenciaPage />} />
-        <Route path="/solicitante/ocorrencias/:id" element={<OcorrenciaPage />} />
+        <Route
+          path="/solicitante/ocorrencias/nova"
+          element={<NovaOcorrenciaPage />}
+        />
+        <Route
+          path="/solicitante/ocorrencias/:id"
+          element={<OcorrenciaPage />}
+        />
       </Route>
       <Route element={<RotaProtegida perfil="GESTOR" />}>
         <Route path="/gestor" element={<GestorHome />} />
 
         <Route path="/gestor/ocorrencias" element={<OcorrenciasPage />} />
+
+        <Route
+          path="/gestor/ocorrencias/:id"
+          element={<OcorrenciaDetalhePage />}
+        />
+
+        <Route
+          path="/gestor/ocorrencias/:id/gestao"
+          element={<GestaoOcorrenciaPage />}
+        />
       </Route>
     </Routes>
   );
