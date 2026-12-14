@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { AreaAutenticada } from "../../identidade/area-autenticada";
 import { Button } from "../../../shared/ui/button";
+import { useNavigate } from "react-router-dom";
 
 import {
   listarOcorrencias,
@@ -25,6 +26,7 @@ const FILTROS_INICIAIS: FiltrosOcorrencias = {
 const categorias = listarCategorias();
 
 export function OcorrenciasPage() {
+  const navigate = useNavigate();
   const [filtros, setFiltros] = useState<FiltrosOcorrencias>(FILTROS_INICIAIS);
 
   const [dados, setDados] = useState<PaginaOcorrencias | null>(null);
@@ -76,7 +78,7 @@ export function OcorrenciasPage() {
   }
 
   function selecionarOcorrencia(id: string) {
-    setOcorrenciaSelecionada(id);
+    navigate(`/gestor/ocorrencias/${id}`);
   }
 
   return (
@@ -165,16 +167,6 @@ export function OcorrenciasPage() {
             </>
           ) : null}
         </div>
-
-        {ocorrenciaSelecionada && (
-          <div
-            role="status"
-            className="rounded-lg bg-note px-3 py-2 text-xs text-note-fg"
-          >
-            Ocorrência selecionada. A visualização do detalhe será integrada com
-            a issue #8.
-          </div>
-        )}
       </section>
     </AreaAutenticada>
   );
