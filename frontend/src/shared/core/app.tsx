@@ -10,7 +10,6 @@ import { NovaOcorrenciaPage } from "../../features/solicitante/pages/nova-ocorre
 import { OcorrenciaPage } from "../../features/solicitante/pages/ocorrencia-page";
 import { OcorrenciasPage } from "../../features/gestor/pages/ocorrencias-page";
 import { OcorrenciaDetalhePage } from "../../features/gestor/pages/ocorrencia-detalhe-page";
-import { GestaoOcorrenciaPage } from "../../features/gestor/pages/gestao-ocorrencia-page";
 
 export function App() {
   return (
@@ -49,11 +48,6 @@ export function App() {
         <Route
           path="/gestor/ocorrencias/:id"
           element={<OcorrenciaDetalhePage />}
-        />
-
-        <Route
-          path="/gestor/ocorrencias/:id/gestao"
-          element={<GestaoOcorrenciaPage />}
         />
       </Route>
     </Routes>

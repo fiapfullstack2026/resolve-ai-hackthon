@@ -8,6 +8,7 @@ import type {
   PrioridadeOcorrencia,
   StatusOcorrencia,
 } from "../../../shared/ocorrencias/ocorrencia.types";
+import { proximosStatus } from "../status";
 
 const PRIORIDADES: Record<PrioridadeOcorrencia, string> = {
   BAIXA: "Baixa",
@@ -31,6 +32,9 @@ type GestaoFormProps = {
   onSalvarAlteracoes: (
     prioridade: PrioridadeOcorrencia,
     status: StatusOcorrencia,
+    responsavel: string,
+    observacao: string,
+    solucao: string,
   ) => void;
 };
 
@@ -46,13 +50,13 @@ export function GestaoForm({
 
   const [status, setStatus] = useState<StatusOcorrencia>(statusInicial);
 
-  const [responsavel] = useState(responsavelInicial);
+  const [responsavel, setResponsavel] = useState(responsavelInicial);
   const [observacao, setObservacao] = useState("");
   const [solucao, setSolucao] = useState("");
 
   function salvar(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    onSalvarAlteracoes(prioridade, status);
+    onSalvarAlteracoes(prioridade, status, responsavel, observacao, solucao);
   }
 
   return (
@@ -67,7 +71,9 @@ export function GestaoForm({
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           <SelectField
             label="Status"
-            options={Object.values(STATUS)}
+            options={[statusInicial, ...proximosStatus(statusInicial)].map(
+              (item) => STATUS[item],
+            )}
             value={STATUS[status]}
             onChange={(event) => {
               const selecionado = Object.entries(STATUS).find(
@@ -100,7 +106,7 @@ export function GestaoForm({
             options={responsaveis}
             value={responsavel}
             placeholder="Selecione um responsável"
-            disabled
+            onChange={(event) => setResponsavel(event.target.value)}
           />
         </div>
 
@@ -111,12 +117,14 @@ export function GestaoForm({
           onChange={(event) => setObservacao(event.target.value)}
         />
 
-        <TextAreaField
-          label="Solução aplicada"
-          placeholder="Descreva a solução"
-          value={solucao}
-          onChange={(event) => setSolucao(event.target.value)}
-        />
+        {statusInicial !== "RESOLVIDA" && (
+          <TextAreaField
+            label="Solução aplicada"
+            placeholder="Descreva a solução"
+            value={solucao}
+            onChange={(event) => setSolucao(event.target.value)}
+          />
+        )}
 
         <div className="flex justify-end">
           <Button type="submit">Salvar alterações</Button>

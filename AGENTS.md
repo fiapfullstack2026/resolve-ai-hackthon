@@ -16,7 +16,7 @@ Instruções para pessoas e assistentes de IA que trabalham neste monorepo TypeS
 - Mantenha a declaração de rotas nos roteadores Express da área e reaproveite os schemas Zod existentes para validar entradas. Use o modelo compartilhado de ocorrências para os fluxos de solicitante e gestor. Siga o [repositório de usuário](backend/src/features/identidade/user.repository.ts) como exemplo de consulta com Mongoose.
 - Aplique autenticação e autorização no servidor. Use a sessão para identificar o usuário e valide o perfil e a titularidade da ocorrência conforme o contrato. Reaproveite os middlewares compartilhados assim que estiverem disponíveis.
 - Ao mudar o status, condicione a atualização ao status anterior. Grave novo status, histórico e solução quando aplicável na mesma operação MongoDB. Use o usuário autenticado e o horário do servidor no histórico.
-- Para imagens, persista a referência interna e entregue ao cliente a URL de acesso autorizada. Mantenha credenciais e tokens fora do código, dos logs e dos dados de teste versionados.
+- Para imagens, persista a referência interna e entaregue ao cliente a URL de acesso autorizada. Mantenha credenciais e tokens fora do código, dos logs e dos dados de teste versionados.
 
 ## Frontend
 

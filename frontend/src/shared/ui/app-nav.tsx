@@ -29,7 +29,10 @@ export function AppNav({ usuario, condominio, onSair }: AppNavProps) {
   const { pathname } = useLocation();
   const novaAtiva = pathname === NOVA_OCORRENCIA;
   // O detalhe de uma ocorrência continua sob "Minhas ocorrências", como no Figma.
-  const minhasAtiva = !novaAtiva && (pathname === "/solicitante" || pathname.startsWith("/solicitante/ocorrencias/"));
+  const minhasAtiva =
+    !novaAtiva &&
+    (pathname === "/solicitante" ||
+      pathname.startsWith("/solicitante/ocorrencias/"));
 
   return (
     <header className="flex h-14 w-full items-center gap-2 rounded-[28px] bg-ink pl-5 pr-3">
@@ -49,22 +52,13 @@ export function AppNav({ usuario, condominio, onSair }: AppNavProps) {
           className="flex shrink-0 items-center gap-1"
         >
           <NavLink
-            to="/gestor"
+            to="/gestor/ocorrencias"
             end
             className={({ isActive }) =>
               `${MENU_STYLE} ${isActive ? "bg-brand" : "hover:bg-white/10"}`
             }
           >
             Painel
-          </NavLink>
-
-          <NavLink
-            to="/gestor/ocorrencias"
-            className={({ isActive }) =>
-              `${MENU_STYLE} ${isActive ? "bg-brand" : "hover:bg-white/10"}`
-            }
-          >
-            Ocorrências
           </NavLink>
         </nav>
       )}
