@@ -12,6 +12,7 @@ import {
 import { OcorrenciasFiltros } from "../components/ocorrencias-filtros";
 import { OcorrenciasTabela } from "../components/ocorrencias-tabela";
 import { OcorrenciasPaginacao } from "../../../shared/ocorrencias/ocorrencias-paginacao";
+import { Indicadores } from "../components/indicadores";
 
 import type {
   FiltrosOcorrencias,
@@ -94,6 +95,7 @@ export function OcorrenciasPage() {
             Acompanhe e priorize as ocorrências do condomínio.
           </p>
         </header>
+        <Indicadores />
 
         {/* Filtros */}
         <OcorrenciasFiltros

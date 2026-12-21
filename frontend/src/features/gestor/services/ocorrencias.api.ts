@@ -6,7 +6,12 @@ import type {
   PaginaOcorrencias,
 } from "../types/ocorrencias.types";
 
-import type { PrioridadeOcorrencia } from "../../../shared/ocorrencias/ocorrencia.types";
+import type {
+  PrioridadeOcorrencia,
+  StatusOcorrencia,
+  TransicaoStatus,
+} from "../../../shared/ocorrencias/ocorrencia.types";
+import { validarMudanca } from "../status";
 
 const ocorrencias = dadosMock.items as OcorrenciaResumo[];
 
@@ -100,6 +105,99 @@ export async function atualizarPrioridadeOcorrencia(
 
   ocorrencia.prioridade = novaPrioridade;
   ocorrencia.updatedAt = new Date().toISOString();
+
+  return ocorrencia;
+}
+
+export const GESTORES_SIMULADOS = ["João Pereira", "Ana Rocha", "Carlos Lima"];
+
+export async function atribuirResponsavelOcorrencia(
+  id: string,
+  responsavel: string,
+): Promise<OcorrenciaResumo> {
+  const ocorrencia = ocorrencias.find((item) => item.id === id);
+
+  if (!ocorrencia) throw new Error("Ocorrência não encontrada.");
+  if (!GESTORES_SIMULADOS.includes(responsavel)) {
+    throw new Error("Responsável inválido.");
+  }
+
+  ocorrencia.responsavel = responsavel;
+  ocorrencia.updatedAt = new Date().toISOString();
+
+  return ocorrencia;
+}
+
+const andamentos = new Map<
+  string,
+  { historico: TransicaoStatus[]; solucao: string | null }
+>();
+
+function historicoSimulado(id: string): TransicaoStatus[] {
+  const ocorrencia = ocorrencias.find((item) => item.id === id);
+  if (!ocorrencia) return [];
+
+  const fluxo: StatusOcorrencia[] = [
+    "ABERTA",
+    "EM_ANALISE",
+    "EM_ATENDIMENTO",
+    "RESOLVIDA",
+  ];
+  const caminho: StatusOcorrencia[] =
+    ocorrencia.status === "CANCELADA"
+      ? ["ABERTA", "CANCELADA"]
+      : fluxo.slice(0, fluxo.indexOf(ocorrencia.status) + 1);
+  const abertura = new Date(ocorrencia.createdAt).getTime();
+
+  return caminho.slice(1).map((novoStatus, indice) => ({
+    statusAnterior: caminho[indice],
+    novoStatus,
+    dataHora: new Date(abertura + (indice + 1) * 3_600_000).toISOString(),
+    usuarioResponsavel: ocorrencia.responsavel ?? "",
+    observacao: "Registro fictício",
+  }));
+}
+
+export function buscarAndamento(id: string) {
+  return (
+    andamentos.get(id) ?? { historico: historicoSimulado(id), solucao: null }
+  );
+}
+
+export async function atualizarStatusOcorrencia(
+  id: string,
+  statusAnterior: StatusOcorrencia,
+  novoStatus: StatusOcorrencia,
+  observacao: string,
+  solucao: string,
+  usuarioResponsavel: string,
+): Promise<OcorrenciaResumo> {
+  const ocorrencia = ocorrencias.find((item) => item.id === id);
+
+  if (!ocorrencia) throw new Error("Ocorrência não encontrada.");
+  if (ocorrencia.status !== statusAnterior) {
+    throw new Error("O status já mudou. Recarregue a página.");
+  }
+  const erro = validarMudanca(statusAnterior, novoStatus, observacao, solucao);
+  if (erro) throw new Error(erro);
+
+  const dataHora = new Date().toISOString();
+  const andamento = buscarAndamento(id);
+  andamentos.set(id, {
+    solucao: novoStatus === "RESOLVIDA" ? solucao.trim() : andamento.solucao,
+    historico: [
+      ...andamento.historico,
+      {
+        statusAnterior,
+        novoStatus,
+        dataHora,
+        usuarioResponsavel,
+        observacao: observacao.trim(),
+      },
+    ],
+  });
+  ocorrencia.status = novoStatus;
+  ocorrencia.updatedAt = dataHora;
 
   return ocorrencia;
 }

@@ -9,7 +9,7 @@
       "imagemUrl": "/api/v1/ocorrencias/66ba0148295f73a3bbc12303/imagem",
       "prioridade": "MEDIA",
       "status": "ABERTA",
-      "solicitante": "66ba0148295f73a3bbc12301",
+      "solicitante": "",
       "responsavel": null,
       "createdAt": "2026-12-01T09:00:00.000Z",
       "updatedAt": "2026-12-01T09:00:00.000Z"
